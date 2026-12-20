@@ -122,7 +122,7 @@ function decision(issue: Issue) {
 function needsDecision(issue: Issue) {
   const latest = [...issue.work].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
   return (
-    issue.project_id === 'ai-work-os' &&
+    issue.project_id === 'everbrush' &&
     !['resolved', 'excluded', 'verifying', 'monitoring', 'improving'].includes(issue.status) &&
     !decision(issue) &&
     !issue.work.some((work) => ['queued', 'running'].includes(work.executionStatus || '')) &&
@@ -246,7 +246,7 @@ export function EvolutionWorkbench() {
       <span>
         <strong>{issueTitle(issue)}</strong>
         <small>
-          {name(issue.owner)} · {issue.project_id === 'ai-work-os' ? '本项目' : '跨项目 · 只读'}
+          {name(issue.owner)} · {issue.project_id === 'everbrush' ? '本项目' : '跨项目 · 只读'}
         </small>
       </span>
       <span className="ew-badge">{issuePresentation(issue).label}</span>
@@ -1005,7 +1005,7 @@ function CreateIssue({
                     <span>
                       {match.status === 'resolved'
                         ? '已解决，只读'
-                        : match.projectId !== 'ai-work-os'
+                        : match.projectId !== 'everbrush'
                           ? '跨项目，只读'
                           : '可续接'}
                     </span>
@@ -1041,7 +1041,7 @@ function CreateIssue({
                   ...preview.matches
                     .filter(
                       (match) =>
-                        match.projectId === 'ai-work-os' && !['resolved', 'excluded'].includes(match.status || ''),
+                        match.projectId === 'everbrush' && !['resolved', 'excluded'].includes(match.status || ''),
                     )
                     .map((match) => ({ value: match.id, label: issueTitle(match) })),
                 ]}
@@ -1093,7 +1093,7 @@ function IssueConversation({
   const key = useRef(crypto.randomUUID());
   const [copied, setCopied] = useState('');
   const readOnly =
-    issue.project_id !== 'ai-work-os' ||
+    issue.project_id !== 'everbrush' ||
     ['resolved', 'excluded', 'improving', 'verifying', 'monitoring'].includes(issue.status);
   const savedSent = issue.actions.find((action) => action.id === sent?.id);
   const reply = issue.work.find((work) => work.workId === savedSent?.work_id);
@@ -1197,7 +1197,7 @@ function IssueConversation({
         createPortal(
           <div className="ew-constant-composer">
             {readOnly ? (
-              <p>{issue.project_id !== 'ai-work-os' ? '跨项目事项，仅可查看。' : '当前阶段仅可查看历史讨论。'}</p>
+              <p>{issue.project_id !== 'everbrush' ? '跨项目事项，仅可查看。' : '当前阶段仅可查看历史讨论。'}</p>
             ) : (
               <>
                 <OrcaComposer label="讨论内容" placeholder={'与'+name(issue.owner)+'讨论…'} action="发送只读讨论"

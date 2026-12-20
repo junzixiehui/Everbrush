@@ -18,5 +18,5 @@ export const projectApi = {
   savePreference: (input: OverviewPreference) =>
     postJson<OverviewPreference>('/api/commands/project-overview-preference', input),
   delegate: (requestId: string, description: string) =>
-    postJson<{ caseId: string }>('/api/commands/delegate', { projectId: 'ai-work-os', requestId, description }),
+    postJson<{ caseId: string }>('/api/commands/delegate', { projectId: 'everbrush', requestId, description }),
 };

@@ -25,14 +25,14 @@ test('普通经验独立保存，进化候选显式采纳，发布按复验、�
   assert.equal(saved.status,'saved',saved.reason);
   assert.equal(readKnowledgeLibrary(db,'personal')[0].id,'one');
   assert.equal(db.prepare("SELECT count(*) n FROM biz_evolution_issue").get().n,0);
-  const issueId=observe(db,{project:'ai-work-os',subject:'skill',category:'skill',title:'升级',owner:'self-evolution',criteria:'复验通过',source:'first',evidence:{}});
+  const issueId=observe(db,{project:'everbrush',subject:'skill',category:'skill',title:'升级',owner:'self-evolution',criteria:'复验通过',source:'first',evidence:{}});
   const command=(action,extra={})=>({requestId:randomUUID(),confirmed:true,issueId,proposalId:'two',action,...extra});
   const attach=command('attach');
   recordChange(db,attach);recordChange(db,attach);
   assert.equal(issueChanges(db,issueId).proposals.length,1);
   assert.throws(()=>recordChange(db,command('approve')),/复验/);
-  db.exec(`INSERT INTO biz_project(id,name,purpose,owner,rules_json,version,archived_at,created_at) VALUES ('ai-work-os','隔离','目标','local-user','{}',1,NULL,1);
-   INSERT INTO biz_work_item(id,project_id,title,purpose,scope,owner,status,created_at) VALUES('work','ai-work-os','改进','修改','evolution','local-user','pending',1);
+  db.exec(`INSERT INTO biz_project(id,name,purpose,owner,rules_json,version,archived_at,created_at) VALUES ('everbrush','隔离','目标','local-user','{}',1,NULL,1);
+   INSERT INTO biz_work_item(id,project_id,title,purpose,scope,owner,status,created_at) VALUES('work','everbrush','改进','修改','evolution','local-user','pending',1);
    UPDATE biz_improvement_proposal SET work_item_id='work',target_id='skill',target_type='skill',evaluation_ref='test-evaluation' WHERE id='two';
    UPDATE biz_evolution_issue SET status='monitoring';`);
   const approve=command('approve',{previousVersion:'v1',version:'v2',scope:'test'});

@@ -1,5 +1,5 @@
 const actor = (type, id, name = id) => id ? { type, id, name } : undefined;
-const os = actor('system', 'ai-work-os', 'AI Work OS');
+const os = actor('system', 'everbrush', 'EverBrush');
 const stepLabels = {
   'read-configuration': '独立回读工作流配置',
   'sso-card-observation': '打开消息原卡片并回读状态',

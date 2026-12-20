@@ -64,7 +64,7 @@ export function SkillDetail({
     ['用途', item?.category],
     ['标签', item?.roles.join(' · ')],
     ['建设归属', item?.ownership],
-    ['公司归属', item?.scope],
+    ['来源范围', item?.scope],
     ['优先级', item?.priority],
     ['专业领域', local?.domain],
     ['工作阶段', local?.stages.join(' · ')],

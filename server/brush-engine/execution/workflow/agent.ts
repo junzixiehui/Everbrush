@@ -70,9 +70,8 @@ export async function executeConfiguredAgent(database: DatabaseSync, work: Agent
       : work.deliveryStage === 'verification'
         ? '\n按 验证技能 核对同一专用工作区的实现，执行实际联调和功能测试并记录命令、目标、结果和待提测交接项。仅本地编译或模拟器不足以证明实际联调。无法获得联调环境、依赖或授权时写明具体缺口并置 integrationPassed=false。'
         : '';
-  const operation = work.deliveryStage === 'verification' && work.input.integrationScope
-    ? '本次外部操作已由 local-user 在「此刻」确认，以 input.approvedOperations 为准。宿主已核验批准的版本摘要，无需自行反推摘要算法或重复询问授权。若输入含 integrationScope.commit 和 remoteBranch，直接推送已核验的提交到指定远端分支，不重复提交或改名本地工作区。仅使用项目已配置并授权的验证工具在指定隔离测试环境执行，缺少工具或环境时说明阻塞。每次写入前回读目标、版本和既有结果，DDL 和测试数据只能写确认为该环境专属的测试数据库。不得触及生产、共享测试数据、其他分支或外发消息。实际客户端、接口 及审批依赖无法验证时，明确证据缺口。'
-    : work.deliveryStage === 'code' || work.deliveryStage === 'verification'
+  if (work.input.integrationScope) throw Error('远程联调需要通过需求扩展单独预览和确认。');
+  const operation = work.deliveryStage === 'code' || work.deliveryStage === 'verification'
     ? '仅可在登记的专用工作区修改和运行项目文件。本次不得提交、推送、远程部署或外发。'
     : '本节点只执行只读分析。';
   const connection = randomUUID();

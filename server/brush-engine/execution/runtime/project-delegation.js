@@ -10,7 +10,7 @@ export const inboxTodoWorkflow = 'inbox-todo-v2';
 export const meetingWorkflow = 'meeting-v2';
 export const meetingReviewWorkflow = 'meeting-review-v1';
 export const requirementDocumentWorkflow = 'delivery-document-v1';
-export const configurationReviewWorkflow = '7dc8f079-18b5-4868-9a65-8ae20fbd4f11-v1';
+export const configurationReviewWorkflow = 'configuration-review-v1';
 export const isW10ReplyWorkflow = workflow => workflow === 'support-reply-v1';
 export const isReadOnlyDelegation = workflow => isW10ReplyWorkflow(workflow)
   || [projectDelegationWorkflow, inboxTodoWorkflow, meetingWorkflow, meetingReviewWorkflow, requirementDocumentWorkflow,
@@ -23,7 +23,7 @@ export function queueProjectDelegation(database, workId, projectId, description,
   const projectDirectory = verifyProjectDirectory(resource?.local_path);
   const defaultEmployeeId = workflow === projectDelegationWorkflow && !webhookOrigin && !scheduledSignalId &&
     database.prepare("SELECT json_extract(rules_json,'$.defaultEmployeeId') AS employee FROM biz_project WHERE id=?").get(projectId)?.employee;
-  const improvement = workflow === projectDelegationWorkflow && projectId === 'ai-work-os' && !webhookOrigin && !scheduledSignalId
+  const improvement = workflow === projectDelegationWorkflow && projectId === 'everbrush' && !webhookOrigin && !scheduledSignalId
     ? inputs.evolutionTask : undefined;
   const assigned = inputs.goalExecution?.progression?.assignee;
   if (assigned && (typeof assigned.id !== 'string' || !assigned.id.trim())) throw Error('指定员工无效。');

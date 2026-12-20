@@ -1,3 +1,4 @@
+import '@xyflow/react/dist/style.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Background, getViewportForBounds, MarkerType, Position, ReactFlow, type ReactFlowInstance, type Edge, type Node } from '@xyflow/react';
 import type { arrange, PanoramaEdge, PanoramaNode } from './graph';

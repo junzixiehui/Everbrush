@@ -1,3 +1,4 @@
+import {build} from 'esbuild';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer,request} from 'node:http';
@@ -9,6 +10,17 @@ import {createApplication} from '../server/brush-adaptor/api/http.ts';
 import {openDatabase} from '../server/brush-infrastructure/persistence/database.js';
 import {testRoot} from '../server/brush-starter/tests/paths.js';
 import {frontend, port} from './server.mjs';
+
+test('需求独立入口加载画布平移与连线样式', async () => {
+  const result = await build({
+    entryPoints: ['web-v2/requirements.tsx'], outdir: 'memory', bundle: true,
+    jsx: 'automatic', write: false, minify: true, external: ['/assets/*'],
+  });
+  const css = result.outputFiles.find(file => file.path.endsWith('requirements.css')).text;
+  assert.match(css, /\.react-flow__pane\{[^}]*touch-action:none/);
+  assert.match(css, /\.react-flow__viewport\{[^}]*pointer-events:none/);
+  assert.match(css, /\.react-flow__edges\{[^}]*position:absolute/);
+});
 
 test('二版需求通过本机代理验证版本冲突、文档、归档和删除',async t=>{
   const root=mkdtempSync(join(testRoot,'requirements-frontend-'));

@@ -12,7 +12,7 @@ import { pollSignals } from '../delivery/polling';
 
 const TICK_MS = 1000;
 export function environmentSecret(reference: string) {
-  if (!/^env:AI_WORK_OS_SIGNAL_[A-Z][A-Z0-9_]{0,80}$/.test(reference)) return undefined;
+  if (!/^env:EVERBRUSH_SIGNAL_[A-Z][A-Z0-9_]{0,80}$/.test(reference)) return undefined;
   return process.env[reference.slice(4)];
 }
 export class SignalService {

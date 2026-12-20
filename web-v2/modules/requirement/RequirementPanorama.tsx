@@ -76,7 +76,7 @@ export function RequirementPanorama({ requirement, refresh, readError }: {
   const { graph, current } = useMemo(() => progress(requirement), [requirement]);
   const source = requirement.issueTracker;
   return <Dialog.Root open={open} onOpenChange={value => { setOpen(value); if (value) refresh(); }}>
-    <Dialog.Trigger className="requirement-more" title="推进全景" aria-label="推进全景"><Icon name="flow"/></Dialog.Trigger>
+    <Dialog.Trigger className="gp-trigger" title="推进全景">推进全景</Dialog.Trigger>
     <Dialog.Portal><Dialog.Overlay style={{position:'fixed', inset:0, background:'#12132460', zIndex:500}}/>
       <Dialog.Content className="gp-dialog" aria-describedby={undefined}>
         <header><div><Dialog.Title>推进全景</Dialog.Title><p>{requirement.title}</p></div>

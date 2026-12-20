@@ -33,7 +33,7 @@ export function evolutionEmployee(db: DatabaseSync, root: string, storage: V2Sto
     scopeRef: ref('范围'), inputSpecRef: ref('输入'), deliverableSpecRef: ref('交付'),
     instructionRef: { path, sha256, instructions }, projectRefs, workflowRefs,
     capabilityBindings: { workflows: workflowRefs, skills: [...skills] },
-    goalRefs: [], knowledgeRefs: ['capabilities/knowledge/ai-work-os/w15-replay.md'],
+    goalRefs: [], knowledgeRefs: [],
     policyRefs: [ref('授权')], evaluationSpecRefs: [ref('验收')],
     managementBasisRef: 'local-user/20261213/076-evolution-roles',
     profile: { purpose: employee.responsibility, input: section('输入'), output: section('交付'),

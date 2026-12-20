@@ -50,7 +50,7 @@ export function IssueChanges({
     [selected, setSelected] = useState('');
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
-  const writable = issue.project_id === 'ai-work-os';
+  const writable = issue.project_id === 'everbrush';
   const chosen = items.find((item) => item.id === selected);
   const latest = issue.proposals.find((item) => item.work_item_id);
   useEffect(() => {

@@ -30,7 +30,7 @@ export type CapabilityMetadata = {
   roles: WorkflowRole[];
   sourceLabel: string;
   ownership: '自建' | '非自建' | '待确认';
-  scope: '公司' | '非公司' | '待确认';
+  scope: '组织' | '社区' | '待确认';
   priority: 'P1' | 'P2' | 'P3';
 };
 export type CatalogCapability = Capability & CapabilityMetadata;

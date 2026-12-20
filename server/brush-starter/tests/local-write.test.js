@@ -37,7 +37,7 @@ function fixture(t) {
   const git = (cwd, ...args) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   git(repo, 'init', '-q');
   writeFileSync(join(repo, 'value.mjs'), 'export const answer = 1;\n');
-  writeFileSync(join(repo, 'value.test.mjs'), "import assert from 'node:assert/strict';\nimport { answer } from './value.mjs';\nassert.equal(answer, 2);\nif (process.env.AI_WORK_OS_TEST_HOLD) await new Promise(resolve => setTimeout(resolve, 30000));\n");
+  writeFileSync(join(repo, 'value.test.mjs'), "import assert from 'node:assert/strict';\nimport { answer } from './value.mjs';\nassert.equal(answer, 2);\nif (process.env.EVERBRUSH_TEST_HOLD) await new Promise(resolve => setTimeout(resolve, 30000));\n");
   git(repo, 'add', '.');
   git(repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.test', 'commit', '-qm', 'fixture');
   t.after(() => rmSync(root, { force: true, recursive: true }));
@@ -69,7 +69,7 @@ test('中断恢复核对批准改动的摘要和实际测试，拒绝额外改�
   await assert.rejects(testLocalWrite(facts), /工作树变化和授权不一致/);
 });
 
-test('真实 Codex 生成修改，独立工作树应用并运行真实测试', { skip: !process.env.AI_WORK_OS_REAL_LOCAL_WRITE }, async t => {
+test('真实 Codex 生成修改，独立工作树应用并运行真实测试', { skip: !process.env.EVERBRUSH_REAL_LOCAL_WRITE }, async t => {
   const { root, repo } = fixture(t);
   const source = new DatabaseSync(sourceDatabase, { readOnly: true });
   const model = source.prepare("SELECT default_model FROM sys_setting WHERE id=1").get().default_model;
@@ -117,7 +117,7 @@ INSERT INTO sys_object_version(object_type,object_id,version,snapshot_json,creat
     await new ExecutionService(storage, db, root).engine.tick();
     storage.close();
     db.close();
-  `, root, legacyFilename], { cwd: resolve('.'), env: { ...process.env, AI_WORK_OS_TEST_HOLD: '1' }, stdio: 'ignore' });
+  `, root, legacyFilename], { cwd: resolve('.'), env: { ...process.env, EVERBRUSH_TEST_HOLD: '1' }, stdio: 'ignore' });
   const stopped = once(worker, 'exit');
   t.after(() => { if (worker.exitCode === null && worker.signalCode === null) worker.kill('SIGKILL'); });
   const interrupted = await until(() => {
@@ -184,7 +184,7 @@ INSERT INTO sys_object_version(object_type,object_id,version,snapshot_json,creat
   assert.match(latestEvidence.tasks[0].result.evidence[1], /\/\/ reviewed/);
   const accept = { action: 'accept', operationKey: randomUUID(), workId: repaired.work.id, expectedRevision: repaired.work.revision, content: '人工核对通过' };
   await assert.rejects(service.command({ ...accept, deliveryVersion: 1 }), /交付版本已变化/);
-  if (process.env.AI_WORK_OS_VERIFY_DELIVERY_UI) {
+  if (process.env.EVERBRUSH_VERIFY_DELIVERY_UI) {
     const server = createApplication({ database, root: resolve('.'), token: 'x'.repeat(32), v2Storage: storage });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const base = `http://127.0.0.1:${server.address().port}`;

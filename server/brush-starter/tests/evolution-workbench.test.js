@@ -19,12 +19,12 @@ test('隔离实际SQLite：预览、确认、统一调度、讨论、决定、�
   let db=openDatabase(filename),storage=createUnifiedStorage(db);
   const root=evolutionWorkspace(dir);
   try{
-    db.prepare(`INSERT INTO biz_project(id,name,purpose,owner,rules_json,version,archived_at,created_at) VALUES (?,?,?,?,?,1,NULL,?)`).run('ai-work-os','隔离进化验证','验证命令闭环','local-user','{}',Date.now());
+    db.prepare(`INSERT INTO biz_project(id,name,purpose,owner,rules_json,version,archived_at,created_at) VALUES (?,?,?,?,?,1,NULL,?)`).run('everbrush','隔离进化验证','验证命令闭环','local-user','{}',Date.now());
     db.prepare("INSERT INTO biz_resource(id,kind,canonical_uri,local_path,created_at) VALUES (?,?,?,?,?)").run('local','directory','隔离项目',root,Date.now());
     db.prepare(`WITH input_row(project_id,resource_id,purpose,allowed_actions_json) AS (VALUES (?,?,?,?))
-UPDATE biz_resource SET project_id=(SELECT project_id FROM input_row),purpose=(SELECT purpose FROM input_row),allowed_actions_json=(SELECT allowed_actions_json FROM input_row) WHERE id=(SELECT resource_id FROM input_row)`).run('ai-work-os','local','验证','[]');
+UPDATE biz_resource SET project_id=(SELECT project_id FROM input_row),purpose=(SELECT purpose FROM input_row),allowed_actions_json=(SELECT allowed_actions_json FROM input_row) WHERE id=(SELECT resource_id FROM input_row)`).run('everbrush','local','验证','[]');
     for(const owner of ['self-evolution','product-evolution'])db.prepare(`WITH input_row(project_id,employee_id) AS (VALUES (?,?))
-UPDATE biz_project SET employee_ids=json_insert(employee_ids,'$[#]',(SELECT employee_id FROM input_row)) WHERE id=(SELECT project_id FROM input_row) AND NOT EXISTS(SELECT 1 FROM (SELECT o.id AS project_id,j.value AS employee_id FROM biz_project o,json_each(o.employee_ids) j WHERE 1) WHERE project_id IS (SELECT project_id FROM input_row) AND employee_id IS (SELECT employee_id FROM input_row))`).run('ai-work-os',owner);
+UPDATE biz_project SET employee_ids=json_insert(employee_ids,'$[#]',(SELECT employee_id FROM input_row)) WHERE id=(SELECT project_id FROM input_row) AND NOT EXISTS(SELECT 1 FROM (SELECT o.id AS project_id,j.value AS employee_id FROM biz_project o,json_each(o.employee_ids) j WHERE 1) WHERE project_id IS (SELECT project_id FROM input_row) AND employee_id IS (SELECT employee_id FROM input_row))`).run('everbrush',owner);
     registerSkill(storage,{id:'product-evolution',path:'fixtures/product-evolution/SKILL.md',scope:'project'},root);
     storage.withDatabase(db=>{for(const owner of ['self-evolution','product-evolution'])bindSkill(db,owner,'product-evolution');});
     const preview=previewEvolution(db,storage,{requestId:randomUUID(),request:'产品进化员工：核对进化工作台隔离验收'});

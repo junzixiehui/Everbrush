@@ -394,7 +394,7 @@ CREATE TABLE run_external_delivery(
  draft_id TEXT,title TEXT,draft_hash TEXT,preview_url TEXT,approved_at INTEGER,article_url TEXT,published_at INTEGER,
  CHECK((channel='group' AND snapshot_id IS NOT NULL AND group_id IS NOT NULL AND source_message_id IS NOT NULL AND body IS NOT NULL
    AND state IS NOT NULL AND state IN ('queued','sending','confirmed','unknown','blocked') AND created_at IS NOT NULL)
-   OR (channel='wechat' AND draft_id IS NOT NULL AND title IS NOT NULL AND draft_hash IS NOT NULL AND preview_url IS NOT NULL))
+   OR (channel='draft' AND draft_id IS NOT NULL AND title IS NOT NULL AND draft_hash IS NOT NULL AND preview_url IS NOT NULL))
 ) STRICT;
 
 CREATE TABLE "run_job"(
@@ -636,7 +636,7 @@ CREATE INDEX turn_binding ON run_conversation_turn(binding_id);
 
 CREATE UNIQUE INDEX unassigned_signal_event ON run_signal(external_event_id, content_hash) WHERE routed_source IS NULL AND external_event_id IS NOT NULL;
 
-CREATE UNIQUE INDEX wechat_run ON run_external_delivery(run_id) WHERE channel='wechat';
+CREATE UNIQUE INDEX draft_run ON run_external_delivery(run_id) WHERE channel='draft';
 
 CREATE UNIQUE INDEX work_criterion_revision ON biz_criterion(work_item_id, criterion_key, revision) WHERE work_item_id IS NOT NULL;
 

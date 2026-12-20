@@ -20,7 +20,7 @@ function requestKey(value:unknown) {
 }
 function issueFor(storage:V2Storage,id:string) {
   const issue=storage.withDatabase(db=>db.prepare('SELECT * FROM biz_evolution_issue WHERE id=?').get(id));
-  if(!issue||issue.project_id!=='ai-work-os') throw Error('此事项仅可查看，不允许跨项目派发');
+  if(!issue||issue.project_id!=='everbrush') throw Error('此事项仅可查看，不允许跨项目派发');
   return issue;
 }
 function priorAction(storage:V2Storage,id:string,input:string) {
@@ -61,7 +61,7 @@ export function confirmEvolution(db:DatabaseSync,storage:V2Storage,root:string,i
     if(['resolved','excluded'].includes(String(issue.status)))throw Error('已解决或排除事项仅供查看');
     if(issue.owner!==input.owner)throw Error('续接必须保留原责任员工');
   }else{
-    issueId=String(storage.withDatabase(v2=>observe(v2,{project:'ai-work-os',subject:'request/'+createHash('sha256').update(String(preview.request)).digest('hex'),
+    issueId=String(storage.withDatabase(v2=>observe(v2,{project:'everbrush',subject:'request/'+createHash('sha256').update(String(preview.request)).digest('hex'),
       category:'manual',title:String(preview.request),owner:input.owner as 'self-evolution'|'product-evolution',source:'preview/'+previewId,
       evidence:{request:preview.request},criteria:'核对实际结果、来源与局限，实施需另行授权。'})));
   }
@@ -124,7 +124,7 @@ export function authorizeEvolution(db:DatabaseSync,storage:V2Storage,root:string
 
 export function registerEvolutionWorkbench(app:Hono,db:DatabaseSync,storage:V2Storage,root:string) {
   app.get('/api/evolution/candidates',context=>context.json(db.prepare(`SELECT id,title,content,verification FROM biz_improvement_proposal
-    WHERE issue_id IS NULL AND decision_json IS NULL AND status='pending' AND (project_id IS NULL OR project_id='ai-work-os')
+    WHERE issue_id IS NULL AND decision_json IS NULL AND status='pending' AND (project_id IS NULL OR project_id='everbrush')
     ORDER BY created_at DESC,id`).all()));
   app.get('/api/evolution/workbench',context=>context.json({
     capturedAt:Date.now(),health:employeeHealth(db,storage,root),

@@ -206,7 +206,7 @@ export function ExecutionContent({ detail, section = 'flow', history, deliveryFi
     }} />
     <section id={sectionIds.evidence} tabIndex={-1} className="execution-progress-card"><header className="execution-delivery-heading"><h3>交付物</h3>
       {detail.delivery_version != null && <span className="execution-delivery-version">版本 {detail.delivery_version} · {detail.acceptance?.delivery_snapshot_id === detail.delivery_snapshot_id
-        ? result?.requiresHumanAcceptance === false && detail.acceptance?.decided_by === 'ai-work-os' ? '已自动结项' : '已验收'
+        ? result?.requiresHumanAcceptance === false && detail.acceptance?.decided_by === 'everbrush' ? '已自动结项' : '已验收'
         : detail.attention_id ? '待验收' : '已归档'}</span>}</header>
       {!!goalReport && <><h4>{detail.title} · 详细报告</h4>
         {result?.stageCheck && <details>

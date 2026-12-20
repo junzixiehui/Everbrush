@@ -16,7 +16,7 @@ export function acquireInstance(root) {
       unlinkSync(path);
       return acquireInstance(root);
     }
-    throw new Error(`AI Work OS already running with PID ${pid}`);
+    throw new Error(`EverBrush already running with PID ${pid}`);
   }
   return () => {
     if (readFileSync(path, 'utf8') === String(process.pid)) unlinkSync(path);

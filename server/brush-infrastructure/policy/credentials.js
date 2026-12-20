@@ -47,8 +47,8 @@ export function getCredential(root, name) {
 export function loadToken(root, database) {
   if (!database) return getCredential(root, 'access-token');
   if (!readCredential(database, 'access-token')) {
-    const initial = process.env.AI_WORK_OS_TOKEN || randomBytes(32).toString('hex');
-    if (initial.length < 32) throw Error('AI_WORK_OS_TOKEN must contain at least 32 characters');
+    const initial = process.env.EVERBRUSH_TOKEN || randomBytes(32).toString('hex');
+    if (initial.length < 32) throw Error('EVERBRUSH_TOKEN must contain at least 32 characters');
     storeCredential(database, 'access-token', initial);
   }
   return readCredential(database, 'access-token');

@@ -31,7 +31,7 @@ function emptyReference(value: unknown, label: string): null {
 }
 function credential(value: unknown, integration: SourceIntegration): string | null {
   if (integration.credentialMode !== 'environment') return emptyReference(value, '凭据');
-  requireCondition(typeof value === 'string' && webhookCredentialPattern.test(value), '签名推送必须填写 env:AI_WORK_OS_SIGNAL_ 前缀的环境变量引用，不能填写密钥正文。');
+  requireCondition(typeof value === 'string' && webhookCredentialPattern.test(value), '签名推送必须填写 env:EVERBRUSH_SIGNAL_ 前缀的环境变量引用，不能填写密钥正文。');
   return value;
 }
 function timestamp(value: unknown, label: string): number | null {

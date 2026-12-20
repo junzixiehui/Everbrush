@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ConfigurationCommand, ConfigurationResult, SignalConfiguration } from '../../../../shared/signal-configuration';
 import { ConfigurationApiError, readConfiguration, readOperation, sendConfigurationCommand } from './api';
 
-const pendingKey = 'ai-work-os:signal-configuration:pending';
+const pendingKey = 'everbrush:signal-configuration:pending';
 function pendingCommand(): ConfigurationCommand | undefined {
   try { return JSON.parse(sessionStorage.getItem(pendingKey) ?? 'null') ?? undefined; } catch { return undefined; }
 }

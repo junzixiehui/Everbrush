@@ -15,7 +15,7 @@
 ## 接入与查询
 
 - 人工：`POST /api/commands/v2/signals`，JSON 为 `{sourceId, submissionKey, text}`。结果不明时保持原提交键；同键更换正文拒绝。页面已处理原提交重试。
-- 签名 JSON：`POST /api/v2/signals/ingress/:sourceId`，JSON 为 `{eventId, eventRevision?, event, text?, payload?, occurredAt?}`。`occurredAt` 为毫秒时间戳。原始字节 HMAC-SHA256，头 `x-hub-signature-256: sha256=<hex>`，可带 `idempotency-key`。密钥仅用 `env:AI_WORK_OS_SIGNAL_...` 引用，服务环境中至少 32 字节；不提交密钥正文。
+- 签名 JSON：`POST /api/v2/signals/ingress/:sourceId`，JSON 为 `{eventId, eventRevision?, event, text?, payload?, occurredAt?}`。`occurredAt` 为毫秒时间戳。原始字节 HMAC-SHA256，头 `x-hub-signature-256: sha256=<hex>`，可带 `idempotency-key`。密钥仅用 `env:EVERBRUSH_SIGNAL_...` 引用，服务环境中至少 32 字节；不提交密钥正文。
 - 本机文件：创建轮询来源草稿，在 `.everbrush/signal-inputs/<sourceId>.json` 准备数组后启用。元素沿用上述 JSON 格式，必须提供 `eventId`。最大 1MiB／10000 项，每页 50 项，仅允许追加；历史改写、截短或路径越界会阻断。无效项只存摘要和原因。
 
 人工入口沿用宿主身份校验，签名入口自行验证密钥；两者不互通。对象键标准化使用 MIT 的 `json-canonicalize@3.0.1`，数组顺序保留。不持久化原签名字节或密钥；高置信度凭据特征拒绝入库，此规则不是完整 DLP 系统。

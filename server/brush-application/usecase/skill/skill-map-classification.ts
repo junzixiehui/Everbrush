@@ -9,12 +9,11 @@ const generalPurposeSkills = new Set([
 const middleware: Record<string, [string, SkillStage]> = {
 };
 const domainRules: [SkillDomain, RegExp][] = [
-  ['营销业务运营及排查', /impression|advert|persona|crowd|segment|marketing|广告/i],
   ['视觉与音视频', /hyperframe|remotion|image|animation|video|audio|gsap|lottie|three|canvas|media|visual|cover|slides|ppt/i],
   ['产品与体验设计', /design-os|frontend-design|prototype|taste|impeccable|(^|-)ui($|-)|界面设计/i],
   ['数据与商业分析', /^bi-|data|sql|db-query|spreadsheet|excel|chart|finance|商业分析/i],
   ['知识管理与沉淀', /wiki|knowledge|ingest|summarize|obsidian|知识库/i],
-  ['内容创作与发布', /writing|write|article|docx|pdf|wechat|写作/i],
+  ['内容创作与发布', /writing|write|article|docx|pdf|写作/i],
   ['软件工程验收', /tdd|test|debug|bug|review|git|commit|lint|deploy|verify|验收/i],
   ['需求流程开发', /code|thrift|architecture|refactor|css|tailwind|编码|技术方案/i],
   ['项目与办公协作', /meeting|project|plan|office|report|workflow|task|calendar|schedule|requirement|会议/i],

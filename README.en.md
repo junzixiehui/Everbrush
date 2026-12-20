@@ -1,136 +1,188 @@
-<p align="center"><img src="assets/brand-whale.png" width="128" alt="Flowing Whale"></p>
+<p align="center"><img src="assets/brand-whale.png" width="112" alt="Flowing Whale"></p>
 <h1 align="center">EverBrush · 小刷子</h1>
-
-<p align="center"><strong>Let work run itself.</strong> · 让工作自己运转。</p>
-<p align="center">An AI-native operating system for autonomous work, built for individuals and developers</p>
-<p align="center"><strong>Never idle. Always evolving.</strong><br>永不停歇，持续进化。</p>
-
+<p align="center"><strong>Let work run itself. · 让工作自己运转。</strong><br>Never idle. Always evolving. · 永不停歇，持续进化。</p>
+<p align="center">An open-source, AI-native operating system for autonomous work, built for individuals and developers.</p>
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 <p align="center">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-5647DB"></a>
-  <img alt="Node.js 24+" src="https://img.shields.io/badge/Node.js-24%2B-38764A?logo=nodedotjs&logoColor=white">
+  <img alt="Node.js 24+" src="https://img.shields.io/badge/Node.js-24%2B-38764A?logo=nodedotjs&amp;logoColor=white">
   <img alt="Preview" src="https://img.shields.io/badge/status-preview-53627D">
 </p>
 
-<p align="center">EverBrush is open source and runs locally. Our goal is for Little Brush (小刷子) to notice changes, plan the next step, keep work moving and learn from each delivery.</p>
+<p align="center"><a href="#install"><b>Start with one prompt</b></a> · <a href="#your-first-task">Try a task</a> · <a href="#meet-your-team">Meet the team</a> · <a href="#customize">Customize</a></p>
 
-<p align="center"><a href="#install">Start with one prompt</a> · <a href="#workspace-tour">Workspace tour</a> · <a href="#create-a-goal">Create a goal</a> · <a href="#customize">Customize</a></p>
+**🐋 Hi, I'm Little Brush. What can I take off your plate today?**
 
-![The Now dashboard groups items awaiting a decision, approval or acceptance](docs/attention.png)
+> We're shipping Friday. Keep an eye on installation tests and the docs review. Bring it back to me when both pass. Don't publish anything.
 
-<p align="center"><sub>Start in Now (此刻) to see what needs your attention. All screenshots show the local app with sample data. The interface is in Chinese.</sub></p>
+That's one goal, two tasks that can run in parallel and a decision that stays with you. Open Now (此刻) to see what's moving and what needs your attention.
 
-<details>
-<summary>Why EverBrush? Meet the Flowing Whale (流鲸)</summary>
+[![22-second tour of goals, acceptance criteria, employees, task dependencies and pending reviews](docs/tour.gif)](docs/tour.gif)
 
-Our blue-to-purple whale logo (04B) carries the name in its tail. The open curve sweeps forward to evoke continuous motion, the **Ever** in EverBrush. Two tapered strokes at the tip suggest the marks of a **Brush** on paper. A rounded head and a tiny cutout eye give Little Brush a friendly expression.
-
-</details>
-
-## What can EverBrush help you decide?
-
-You're preparing v1.0. Tests passed, but nobody has checked the setup guide. Can the release review start?
-
-| Decision | How EverBrush helps |
-| --- | --- |
-| 🎯 What counts as done? | Expand the goal preview to check scope, deliverables, verification methods and evidence. |
-| 🔀 What can run in parallel? | Define stages and dependencies. Installation tests and documentation checks can run together. Review waits for both. |
-| 🔎 When should a person step in? | Compare the two records against the agreed criteria before deciding whether to ship. |
-
-## Workspace tour
-
-### Goals
-
-Open the **v1.0 release review** under Goals (目标). Expand 验收要求与验证方法 to see how to check each requirement and what evidence to keep.
-
-![Goal overview with scope, deliverables and three acceptance criteria](docs/goals.png)
-
-### Signals
-
-A user reports a missing startup command after installation. Select the message in Signals (信号) to see the original report, its source and its status.
-
-![Signal inbox with the original report and receipt details](docs/signals.png)
-
-### Issues
-
-Select the report in Issues (问题) to check the owner, progress and current step. Switch to Original signal (原始信号) to verify the environment and error the user described.
-
-![Issues list with the dependency check highlighted in the execution graph](docs/issues.png)
-
-<details>
-<summary>See the original signal behind this issue</summary>
-
-![Original message and source in the issue detail view](docs/source.png)
-
-</details>
-
-### Task panorama
-
-Select a task under Tasks (任务) and open Execution panorama (执行全景). Reproducing the startup error and checking dependencies can run in parallel. Both must finish before the fix can be verified. Select a node to inspect its owner and instructions, or click 适配 to fit the full graph on screen.
-
-[![Execution graph from intake and planning through parallel checks and acceptance](docs/runs.png)](docs/runs.png)
-
-### Digital employees
-
-Open Digital employees (数字员工) and select the release coordinator (发布协调员). Check the role, deliverables and constraints, then look at the work in progress on the right to see who is following up.
-
-![Release coordinator profile and current assignments](docs/people.png)
+<p align="center"><sub>22-second tour · Recorded in segments with sample data in the local app. Static screenshots follow. The interface is in Chinese. New workspaces don't include demo tasks.</sub></p>
 
 ## Install
 
-Download **Code → Download ZIP** on GitHub and unzip it. Open the folder containing `package.json` in Codex or Claude Code and send this message.
+[Download the source ZIP](https://github.com/junzixiehui/Everbrush/archive/refs/heads/main.zip), unzip it and open the folder containing `package.json` in **Codex or Claude Code**. Paste this prompt.
 
-> Set up and start EverBrush locally. Check Node.js 24 and npm, install dependencies, start the app, verify SQLite and the web interface, then open the workspace and tell me its address. If a port is busy, use a free one without stopping other services.
+```text
+Follow the README to install and start EverBrush. Check the database and web app, then open the workspace. Leave agent execution and personal chat history off.
+```
 
-The first install needs internet access. Your assistant may ask for permission to install tools. EverBrush creates SQLite on first start and serves the web interface automatically. No separate database server or frontend install is needed.
+The first install needs internet access. Your assistant may request permission to install tools. SQLite and the web app start with EverBrush. Open [Now](http://127.0.0.1:4497), then try Digital employees (数字员工). A fresh database comes with **7 digital employees and 21 workflows**. Some workflows need additional setup or authorization.
 
-The default address is [http://127.0.0.1:4497](http://127.0.0.1:4497). When Now (此刻) opens and you can switch to Goals (目标), the workspace is ready. New databases include 8 employees and 21 workflows with no personal tasks. The screenshots use sample data.
-
-Codex or Claude Code can help with setup. Opening the workspace needs no model. Running agents inside EverBrush requires a configured local Codex runtime and model.
-
-**Personal Codex history is off by default.** To opt in, ask your assistant to set `EVERBRUSH_PERSONAL_CODEX_HISTORY=1` for this launch only. Work discovery can then read personal history, and the learning worker periodically scans recent conversations from the past 24 hours. Excerpts may be stored locally and sent to the configured model for analysis. Unset the variable and restart to stop future reads. Existing records are retained.
+External requirement actions are disabled by default. See [requirement extensions (Chinese)](docs/需求扩展.md).
 
 <details>
 <summary>Setup notes for coding assistants</summary>
 
-Use Node.js 24 and npm at the repository root. Run `npm ci --include=dev` on first install, then keep `npm start` running. The API uses `PORT` (4418) and the UI uses `EVERBRUSH_WEB_PORT` (4497). Verify `.everbrush/database/everbrush.sqlite`, the UI's `/api/overview` response and the rendered workspace. Preserve existing data and keys. Never expose these ports publicly.
+Use Node.js 24 and npm at the repository root. Run `npm ci --include=dev` on first install, then keep `npm start` running. The API defaults to port `4418` and the UI to `4497`. If busy, choose free ports via `PORT` and `EVERBRUSH_WEB_PORT`. Leave other services running. Bind to loopback only and preserve existing data and keys.
+
+Verify `.everbrush/database/everbrush.sqlite`, the UI's `/api/overview` response and the rendered Now and Goals pages. Return the actual URL. Leave `EVERBRUSH_ALLOW_FULL_ACCESS` and `EVERBRUSH_PERSONAL_CODEX_HISTORY` off for this tour.
 
 </details>
 
-## Create a goal
+## Your first task
 
-1. **Choose a model.** Configure Codex locally, then open Settings → Model settings (设置 → 模型设置) in the lower left and select an available default model.
-2. **Describe the outcome.** Under Work → Goals (工作 → 目标), click **＋** next to the heading. Send a request like this one.
+### Can we start the review yet?
 
-   > Prepare the v1.0 release review. Run installation tests and check the documentation in parallel. Start the review only after both pass. Keep both check records and the review decision.
+**Tests passed. Nobody checked the docs. Can we review the release?** Ask your coding assistant to run the [offline example](examples/release.ts). No EverBrush model setup is needed.
 
-   ![Entering a release review request](docs/goal.png)
-
-3. **Check the preview.** If asked about the project, specify a global goal (全局目标). Expand Scope and verification (范围与验证方法). Include review preparation and exclude publishing.
-   ![Goal assistant preview with three acceptance criteria](docs/preview.png)
-
-4. **Check all three criteria.** Save a draft (保存草稿) if anything needs discussion, or confirm creation (确认创建). Review the plan and execution arrangements separately.
+```text
+Run the release example three ways. Accept only the tests, accept both checks, then try skipping straight to review. Explain what's allowed in each case.
+```
 
 <details>
-<summary>🌙 Switch to dark mode</summary>
+<summary>Reveal the answer</summary>
 
-Open Settings → Appearance (设置 → 外观) and choose 深色 · 靛紫. Select 浅色 to return to light mode.
+1. Tests alone leave only the documentation check ready.
+2. Both checks unlock review.
+3. Skipping to review is rejected with exit code 1.
 
-![Dark theme in appearance settings](docs/theme.png)
+The example simulates dependencies. It runs no actual tests, creates no workspace tasks and publishes nothing.
 
 </details>
 
-> [!WARNING]
-> Agent execution is disabled by default. Set `EVERBRUSH_ALLOW_FULL_ACCESS=1` at startup only in a trusted isolated environment. This grants full local access without per-action approval. Keep `.everbrush/`, private skills and credentials out of Git. See [third-party notices](THIRD_PARTY_NOTICES.md).
+### Create a goal
+
+> [!IMPORTANT]
+> Browsing the workspace needs no model. Agent execution is off by default. Before you run a task, read the [first real task guide (Chinese)](docs/快速开始.md#首个真实任务). Configure local Codex, its login directory and a model only in a trusted, isolated environment. Setting `EVERBRUSH_ALLOW_FULL_ACCESS=1` grants full local access without per-action approval. Model charges may apply.
+
+After setup, open Goals (目标), click **＋** and adapt one of these prompts.
+
+**Prepare a release**
+
+```text
+Prepare the v1.0 release review. Run installation tests and the docs check in parallel. When both pass, give me both records and a recommendation. Don't publish.
+```
+
+**Turn a meeting into a plan**
+
+```text
+We agreed on a draft by Wednesday and a review on Friday. Nobody owns it yet. List the actions, dependencies and decisions I need to make. Don't guess the owner.
+```
+
+**Learn by building**
+
+```text
+I have 30 minutes a day for two weeks to build my first personal website. Plan one working deliverable per week and tell me how to check it.
+```
+
+Review the scope, deliverables and acceptance criteria. Clarify anything missing or save a draft (保存草稿). After confirming creation (确认创建), check the plan separately.
+
+<details>
+<summary>See how a prompt turns into acceptance criteria</summary>
+
+![Entering a release goal](docs/goal.png)
+
+![Preview with scope and three acceptance criteria](docs/preview.png)
+
+</details>
+
+## A day with Little Brush
+
+Follow a sample release review. The times and tasks illustrate the workflow. Actual progress depends on your setup and inputs.
+
+### 09:00 · What needs me?
+
+Now (此刻) separates decisions, approvals and reviews. First question of the day — should we check offline installation too?
+
+![Now with attention cards and important signals](docs/attention.png)
+
+### 09:10 · What does ready mean?
+
+Open the goal and expand 验收要求与验证方法. Each criterion tells you what to verify and what to keep, from test logs to the review decision.
+
+![Goal scope and verification methods](docs/goals.png)
+
+### 11:30 · Someone can't start the app
+
+<table>
+<tr><td width="42%"><b>Signals (信号) · Read the report</b><br><br>The user mentions a missing startup command. Check the source, message and status.</td><td><a href="docs/signals.png"><img src="docs/signals.png" alt="Signal inbox and original message"></a></td></tr>
+<tr><td><b>Issues (问题) · Who's on it?</b><br><br>Check the owner and current step. Revisit the <a href="docs/source.png">original signal</a> whenever you need the details.</td><td><a href="docs/issues.png"><img src="docs/issues.png" alt="Issue list and dependency check"></a></td></tr>
+</table>
+
+### 14:00 · What's blocking the fix?
+
+Reproducing the error and checking dependencies can run in parallel. Both must finish before verification. In Tasks → Execution panorama (任务 → 执行全景), select a node for details or click 适配 to fit the graph.
+
+[![Task graph with parallel checks, verification and acceptance](docs/runs.png)](docs/runs.png)
+
+### 17:30 · Your call
+
+Return to Now → Pending acceptance (此刻 → 待验收). Compare the evidence with this morning's criteria. **Approving a review and publishing a release are separate decisions.** If the report just says “tested”, ask where it ran and where to find the log.
+
+### 18:00 · Save the next person a headache
+
+Keep the verified steps in the knowledge base. If the same check keeps getting missed, add it to the workflow. Review suggestions in Self-improvement (自进化) and decide which lessons apply beyond this release.
+
+## Meet your team
+
+![A new workspace showing the team and coordinator profile](docs/people.png)
+
+| What's on your mind? | Who to start with |
+| --- | --- |
+| Who should own each part of the goal? | Team coordinator · 员工总管 |
+| Which dependency could delay delivery? | Delivery lead · 需求推进员工 |
+| What do we owe after the meeting? | Office coordinator · 办公协同员工 |
+| Does last week's lesson still apply? | Knowledge and learning · 知识与学习员工 |
+| What's missing from this draft? | Content editor · 内容运营员工 |
+| Where does the product get in the way? | Product improvement · 产品进化员工 |
+| How could the team work better? | Capability improvement · 能力进化员工 |
+
+## Data and permissions
+
+- Local state lives in `.everbrush/`. Keep it, keys and private skills out of Git. Model providers may receive task content.
+- Personal Codex history is off by default. Opt in with `EVERBRUSH_PERSONAL_CODEX_HISTORY=1` only when needed. Work discovery can then read personal history, and the learning worker checks conversations from the past 24 hours. Excerpts may be stored locally and sent to the configured model. Unset the variable and restart to stop future reads. Existing records remain.
+- “Don't publish” describes intent. Enforce access limits separately through isolation.
 
 ## Customize
 
-Describe a small change to Codex or Claude Code in the same folder.
+Ask Codex or Claude Code for one small change in the project folder.
 
-> In the release example, replace the documentation check with a mobile layout check. Keep the rule that both checks must pass before review. Run the example to show me what happens before and after both checks pass.
+```text
+Change only the offline release example. Replace the docs check with a mobile layout check. Keep both checks mandatory. Show me an early review being rejected and a valid review passing.
+```
 
-This changes only the [offline example](examples/release.ts). It doesn't run real checks or publish a release. See [Contributing](CONTRIBUTING.md) and [business rules (Chinese)](docs/业务模型.md).
+[Quick start (Chinese)](docs/快速开始.md) · [Business rules (Chinese)](docs/业务模型.md) · [Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/junzixiehui/Everbrush/issues)
+
+## Architecture
+
+Follow a signal to a delivery record in the [101 domain and value object articles (Chinese)](docs/建模V2版/README.md).
+
+The [architecture preview](docs/执行端架构图.png) is a design draft and includes planned capabilities. Download the repo and open the [interactive architecture](docs/执行端架构图.html) or [concept map](docs/建模V2版/概念关系图_ER.html) in a browser to explore further.
+
+<details>
+<summary>Why EverBrush?</summary>
+
+Our blue and violet Flowing Whale carries the name in its tail. The open curve suggests continuous motion, the **Ever** in EverBrush. Two tapered tips trace a **Brush** stroke.
+
+![Dark theme under Settings → Appearance](docs/theme.png)
+
+</details>
 
 ## License
 
-The [MIT License](LICENSE) allows commercial use, customization, redistribution and integration into proprietary products. Include the copyright and permission notices in all copies or substantial portions of the software. The software comes without warranty.
+The [MIT License](LICENSE) allows commercial use, customization and redistribution. Keep the copyright and permission notices in copies or substantial portions. The software comes without warranty. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+<p align="center"><b>🐋 What would you hand off tomorrow?</b><br>If EverBrush saved you time, a Star helps others find it.</p>

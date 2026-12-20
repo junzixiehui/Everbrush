@@ -24,7 +24,7 @@ function availableWorkflows(database: DatabaseSync) {
       WHERE f.workflow_version_id=v.id AND e.enabled=1) ORDER BY v.name`)
     .all(projectDelegationWorkflow);
   return [...legacy, ...database.prepare(`SELECT w.id,w.name,p.id AS projectId FROM cfg_workflow w
-    JOIN biz_project p ON p.id='ai-work-os' AND p.archived_at IS NULL
+    JOIN biz_project p ON p.id='everbrush' AND p.archived_at IS NULL
     JOIN (SELECT o.id AS employee_id,j.value AS workflow_id FROM cfg_digital_employee o,json_each(o.workflow_ids) j WHERE 1) f ON f.workflow_id=w.id JOIN cfg_digital_employee e ON e.id=f.employee_id
     WHERE w.id=? AND w.enabled=1 AND e.enabled=1`).all(workDiscoveryWorkflow)];
 }

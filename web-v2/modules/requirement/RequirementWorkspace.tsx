@@ -124,7 +124,15 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
     pending.current = input;
     setBusy(true); setError('');
     try {
-      await request('/api/commands/v2/requirements/' + requirement.id + '/chat', input);
+      const url = '/api/commands/v2/requirements/' + requirement.id + '/chat';
+      const { preview } = await request<{ preview?: { target: string; impact: string; version: string; token: string } }>(url, input);
+      if (preview) {
+        if (!window.confirm([message, requirement.title, preview.target, preview.version, preview.impact, '确认执行？'].join('\n'))) {
+          pending.current = undefined;
+          return;
+        }
+        await request(url, { ...input, approval: preview.token });
+      }
       setWorkspace(await request<Workspace>(endpoint));
       pending.current = undefined; if(message===draft)setDraft('');
     } catch (error) { setError((error as Error).message); }
@@ -159,12 +167,12 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
       </section>}
       {!requirement.archived && !plan && <><div className="req-tools">
         <details><summary>阶段操作</summary><div className="requirement-shortcuts">
-        <button disabled={busy || active} onClick={() => void send('schedule', '排期：请为我安排这个需求的六阶段排期。')}>排期</button>
+        <button disabled={busy || active} onClick={() => void send('schedule', '预览排期')}>排期</button>
         <button disabled={busy || active} onClick={() => void send('design', '请按技术方案技能编写当前需求方案。')}>编写技术方案</button>
         <button disabled={busy || active} onClick={() => void send('develop', '开发：请按确认的方案开始或继续当前需求开发。')}>开发</button>
         <button disabled={busy || active} onClick={() => void send('verify', '测试验收：请验证当前需求版本并回填验收证据。')}>测试验收</button>
-        <button disabled={busy || active} onClick={() => void send('submitTest', '提测：请创建提测单并跟进提测。')}>提测</button>
-        <button disabled={busy || active} title="按项目配置准备制品并启动预发布流水线" onClick={() => void send('preRelease', '上预发布：授权本轮按需打正式包并通知关联前端，提交并推送本需求代码，启动预发布流水线。')}>上预发布</button>
+        <button disabled={busy || active} onClick={() => void send('submitTest', '预览提测')}>提测</button>
+        <button disabled={busy || active} onClick={() => void send('preRelease', '预览预发布')}>上预发布</button>
         <button disabled={busy || active} title="核对上线条件，不执行发布" onClick={() => void send('launchCheck', '上线：请核对当前需求的上线条件，列出已有证据和待确认项。仅检查，不执行发布。')}>上线</button>
         </div></details>
         <button disabled={busy || active} onClick={() => void send('plan', '请根据当前需求给出下一步计划。')}>下一步计划</button>

@@ -8,7 +8,7 @@ import { createStudioEntry, StudioError } from '../../../brush-adaptor/api/studi
 import { configurationReviewWorkflow, queueProjectDelegation } from '../../../brush-engine/execution/runtime/project-delegation.js';
 
 const workflowId = 'chat-configuration-v1';
-const configurationCaseId = '29879ef1-dfef-421e-885d-80f4e399a705';
+const configurationCaseId = 'configuration-review';
 const reviewEmployeeId = 'self-evolution';
 
 function readWorkflowConfiguration(database: DatabaseSync, id: string) {
@@ -42,7 +42,7 @@ export function runConfigurationReviewPilot(database: DatabaseSync) {
   saveConfigurationReadback(database, String(original.id), config);
   const prior = database.prepare(`SELECT c.id AS caseId FROM run_diagnosis c JOIN (SELECT rowid,id,work_item_id,workflow_version_id,context_snapshot_id,assignment_id,parent_run_id,status,version,created_at,caller_step_id,call_key FROM run_execution WHERE plan_id IS NULL) r ON r.id=c.run_id WHERE r.workflow_version_id=?`).get(configurationReviewWorkflow);
   if (prior) return { ...prior, reused: true };
-  if (!database.prepare(`SELECT 1 FROM (SELECT o.id AS project_id,j.value AS employee_id FROM biz_project o,json_each(o.employee_ids) j WHERE 1) WHERE project_id='ai-work-os' AND employee_id=?`).get(reviewEmployeeId)) {
+  if (!database.prepare(`SELECT 1 FROM (SELECT o.id AS project_id,j.value AS employee_id FROM biz_project o,json_each(o.employee_ids) j WHERE 1) WHERE project_id='everbrush' AND employee_id=?`).get(reviewEmployeeId)) {
     throw new StudioError('自进化员工未关联项目。');
   }
   database.prepare(`WITH input_row(employee_id,workflow_version_id) AS (VALUES (?,?))
@@ -51,9 +51,9 @@ UPDATE cfg_digital_employee SET workflow_version_ids=json_insert(workflow_versio
   const caseId = randomUUID();
   const title = '试跑 · ' + config.name;
   const description = '只读核对以下从项目配置库回读的名称、版本、预期交付和关联 Agent。输出每项核对结果与所用证据：' + JSON.stringify(config);
-  database.prepare(`INSERT INTO biz_work_item(id,project_id,title,purpose,scope,owner,status,created_at) VALUES (?,'ai-work-os',?,?,'configuration-review','local-user','pending',?)`)
+  database.prepare(`INSERT INTO biz_work_item(id,project_id,title,purpose,scope,owner,status,created_at) VALUES (?,'everbrush',?,?,'configuration-review','local-user','pending',?)`)
     .run(caseId, title, description, Date.now());
-  return queueProjectDelegation(database, caseId, 'ai-work-os', description, 'local-user', configurationReviewWorkflow, { configurationCaseId, configuration: config });
+  return queueProjectDelegation(database, caseId, 'everbrush', description, 'local-user', configurationReviewWorkflow, { configurationCaseId, configuration: config });
 }
 
 export function executeChatConfiguration(database: DatabaseSync, input: Record<string, unknown>) {

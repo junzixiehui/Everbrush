@@ -151,7 +151,7 @@ function registerApi(app: Hono, database: DatabaseSync, token: string, root: str
     const projectId = context.req.param('id');
     const project = database.prepare("SELECT id FROM biz_project WHERE id=? AND owner='local-user' AND archived_at IS NULL").get(projectId);
     if (!project) return context.json({ error: 'NOT_FOUND' }, 404);
-    return context.json(projectId === 'ai-work-os' ? readMarkdownKnowledge(root, 'ai-work-os', context.req.query()) : []);
+    return context.json(readMarkdownKnowledge(root, projectId, context.req.query()));
   });
   app.get('/api/settings/default-model', context => context.json({ model: readDefaultModel(database) }));
   app.post('/api/commands/default-model', async context => {
@@ -310,7 +310,7 @@ function registerApi(app: Hono, database: DatabaseSync, token: string, root: str
       const latest = database.prepare(`SELECT json_extract(c.result_json, '$.recommendation') AS brief,
         c.id AS caseId, c.finished_at AS finishedAt FROM run_diagnosis c
         JOIN (SELECT rowid,id,project_id,title,purpose,scope,owner,status,hold_reason,version,created_at FROM biz_work_item WHERE input_id IS NULL) w ON w.id=c.work_item_id
-        WHERE w.project_id='ai-work-os' AND w.scope='scheduled-task'
+        WHERE w.project_id='everbrush' AND w.scope='scheduled-task'
           AND w.title='项目总览与内容维护每日提醒' AND c.status='completed'
           AND c.result_json IS NOT NULL ORDER BY c.finished_at DESC LIMIT 1`).get();
       return context.json({ markdown, latest }, 200, { 'Cache-Control': 'no-store' });

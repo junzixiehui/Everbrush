@@ -28,7 +28,7 @@ process.once('exit', releaseInstance);
 const database = openDatabase(paths.database);
 const v2Storage = createUnifiedStorage(database);
 const token = loadToken(root, database);
-if (!token || token.length < 32) throw new Error('Set AI_WORK_OS_TOKEN to a secret of at least 32 characters');
+if (!token || token.length < 32) throw new Error('Set EVERBRUSH_TOKEN to a secret of at least 32 characters');
 recoverProjectChats(database);
 writeToolboxInventory(database);
 recoverRequirementChats(v2Storage);

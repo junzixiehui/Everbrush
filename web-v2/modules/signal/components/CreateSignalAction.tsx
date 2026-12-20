@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 import { OrcaComposer } from '../../../components/ui/OrcaComposer';
 
 type RecentSignal = { id: string; title: string; content: string };
-const recentSignalsKey = 'ai-work-os.manual-signals.recent';
+const recentSignalsKey = 'everbrush.manual-signals.recent';
 const recentLimit = 3;
 
 function readRecentSignals(): RecentSignal[] | undefined {

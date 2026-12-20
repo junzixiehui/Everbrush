@@ -7,7 +7,7 @@ export type RequirementChatTurn = { id: string; prompt: string; answer: string; 
 
 function promptLabel(prompt: string) {
   // Historical prompts remain intact in storage; only known shortcut templates get a concise label.
-  if (prompt.startsWith('排期：')) return '请为我安排这个需求的六阶段排期。';
+  if (prompt.startsWith('排期：')) return '查看需求排期。';
   if (prompt.startsWith('提测：')) return '请创建提测单并跟进提测。';
   return prompt;
 }

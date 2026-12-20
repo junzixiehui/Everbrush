@@ -37,7 +37,7 @@ export function nextStep(history: Row[], lastSeen:number, now:number) {
 
 export function advanceEvolution(db:DatabaseSync,storage:V2Storage,root:string) {
   for(const issue of issueList(storage)) {
-    if(issue.project_id!=='ai-work-os') continue;
+    if(issue.project_id!=='everbrush') continue;
     const id=String(issue.id);
     const decision=storage.withDatabase(db=>db.prepare(actionQuery+" AND subject_id=? AND type='decision' ORDER BY occurred_at DESC,correlation_id DESC LIMIT 1").get(id));
     if(decision && JSON.parse(String(decision.input_json)).direction==='defer' && Number(issue.last_seen)<=Number(decision.created_at)
@@ -84,7 +84,7 @@ export function inspectEvolution(db:DatabaseSync,storage:V2Storage,root:string) 
     const issues=[...person.issues];
     if(!person.workflows && !person.usable) issues.push('工作流和可用技能均为空');
     if(!issues.length) continue;
-    storage.withDatabase(v2=>observe(v2,{project:'ai-work-os',subject:person.id,category:'employee-health',
+    storage.withDatabase(v2=>observe(v2,{project:'everbrush',subject:person.id,category:'employee-health',
       title:String(person.name)+'体检异常 · '+issues.join('，'),owner:'self-evolution',
       evidence:{issues},source:'health/'+Math.floor(Date.now()/86400000)+'/'+JSON.stringify(issues),
       criteria:'核对员工是否需要该能力、绑定是否可用，并以真实场景重放。'}));

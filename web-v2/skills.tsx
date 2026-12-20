@@ -50,7 +50,7 @@ const facets = {
   role: '标签',
   priority: '优先级',
   ownership: '建设归属',
-  scope: '公司归属',
+  scope: '来源范围',
   sourceLabel: '来源',
 };
 const keys = Object.keys(facets) as (keyof typeof facets)[];
@@ -208,7 +208,7 @@ function App() {
         .toLowerCase();
       return (
         terms.every((q) =>
-          ['自建', '非自建', '公司', '非公司'].includes(q) ? q === t.ownership || q === t.scope : text.includes(q),
+          ['自建', '非自建', '组织', '社区'].includes(q) ? q === t.ownership || q === t.scope : text.includes(q),
         ) &&
         keys.every(
           (k) => !filters[k] || (k === 'role' ? t.roles.some((r) => r === filters[k]) : t[k] === filters[k]),
@@ -416,7 +416,7 @@ function App() {
           <div className="skill-line skill-head">
             <span>技能名称</span>
             <span>用途与标签</span>
-            <span>建设 / 公司归属</span>
+            <span>建设 / 来源范围</span>
             <span>数字员工</span>
           </div>
           {list.map((t) => {

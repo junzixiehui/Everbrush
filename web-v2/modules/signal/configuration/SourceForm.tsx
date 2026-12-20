@@ -34,7 +34,7 @@ export function SourceForm({ catalog, source }: { catalog: ConfigurationCatalog;
     </fieldset>
     <FieldMultiSelect label="项目线索（可不选）" name="projectHints" options={catalog.projects.map(project => ({ value: project.id, label: project.label }))} defaultValue={source?.projectHints ?? []} />
     {integration.credentialMode === 'environment' ? <label>签名密钥引用<input name="credentialRef" required maxLength={110} defaultValue={originalIntegration ? source!.credentialRef ?? '' : ''}
-      placeholder="env:AI_WORK_OS_SIGNAL_WEBHOOK_SECRET" autoComplete="off" pattern="env:AI_WORK_OS_SIGNAL_[A-Z][A-Z0-9_]{0,80}" />
+      placeholder="env:EVERBRUSH_SIGNAL_WEBHOOK_SECRET" autoComplete="off" pattern="env:EVERBRUSH_SIGNAL_[A-Z][A-Z0-9_]{0,80}" />
       <small>只填写环境变量引用，密钥在本机服务进程中配置，不要把密钥正文粘贴到表单。</small></label> : <p className="copy">此接入不需要凭据。项目线索可不设置。</p>}
     <p className="ingestion-note">{integration.activationIssue}保存草稿不会开始接收信号。</p>
   </>;

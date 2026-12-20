@@ -44,7 +44,7 @@ test('真实 SQLite 文件迁移、重开和约束', () => {
   assert.doesNotMatch(executor.instructions, /沿用项目 Codex 的本地权限/);
   assert.match(executor.instructions, /^# 项目执行 Agent 职责/);
   const staff = database.prepare('SELECT * FROM cfg_digital_employee').all();
-  assert.equal(staff.length,8);
+  assert.equal(staff.length,7);
   for (const employee of staff) {
     assert.equal(employee.retired_at,null);
     for (const id of JSON.parse(employee.workflow_version_ids))

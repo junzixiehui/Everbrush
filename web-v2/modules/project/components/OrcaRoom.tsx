@@ -37,7 +37,7 @@ export function OrcaRoom({
   const project = id
     ? list?.find((p) => p.id === id)
     : (list?.find((p) => p.name === topic || p.id === topic) ??
-      list?.find((p) => p.id === 'ai-work-os') ??
+      list?.find((p) => p.id === 'everbrush') ??
       list?.[0]);
   if (error)
     return (

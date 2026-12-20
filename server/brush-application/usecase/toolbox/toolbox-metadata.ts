@@ -13,12 +13,12 @@ export function capabilityMetadata(item: Capability): CapabilityMetadata {
     return {
       chineseName: hyperframesSkills.find(([id]) => id === item.id)?.[1] ?? 'HyperFrames 视频制作',
       roles: item.id === 'hyperframes-creative' ? ['规划'] : ['执行'],
-      sourceLabel: 'HeyGen HyperFrames', ownership: '非自建', scope: '非公司', priority: 'P2',
+      sourceLabel: 'HeyGen HyperFrames', ownership: '非自建', scope: '社区', priority: 'P2',
     };
   }
   const maintained = maintainerSkills.get(item.id);
   const [roles, sourceLabel, ownership, scope, priority = 'P2'] = entries[item.id]
-    ?? (maintained ? [[maintained.role], 'GitHub', '非自建', '非公司']
+    ?? (maintained ? [[maintained.role], 'GitHub', '非自建', '社区']
       : item.source ? [['执行'], item.source.startsWith('https://github.com/') ? 'GitHub' : '外部来源', '待确认', '待确认']
       : [['执行'], '待确认', '待确认', '待确认', 'P3']);
   return {

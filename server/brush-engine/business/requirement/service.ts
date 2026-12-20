@@ -10,7 +10,7 @@ import type { Requirement, RequirementAcceptance, RequirementDetail, Requirement
 import { requirementAcceptanceBaseline, requirementDisposition } from '../../../../shared/requirements';
 import { ConfigurationError, object, requireCondition } from '../../signal/ingress/configuration-validation';
 import type { V2Storage } from '../../../brush-infrastructure/persistence/sqlite/storage';
-import { archiveHistoricalRequirements, removeRequirement } from '../../../brush-infrastructure/outadaptor/repository/requirement/lifecycle';
+import { removeRequirement } from '../../../brush-infrastructure/outadaptor/repository/requirement/lifecycle';
 import { isHistoricalRequirement } from '../../../brush-domain/requirement/service/history';
 
 function field(value: unknown, name: string, limit = 200) {
@@ -118,7 +118,6 @@ UPDATE sys_object_version SET acceptance_json=(SELECT record_json FROM input_row
 export function requirementService(storage: V2Storage, legacy: DatabaseSync) {
   return {
     list: (view = 'active') => storage.withDatabase(database => {
-      archiveHistoricalRequirements(database);
       const work = readWork(database, legacy);
       const goals = readGoals(database);
       return { projects: readProjects(database, legacy), work,
@@ -128,7 +127,6 @@ export function requirementService(storage: V2Storage, legacy: DatabaseSync) {
           .sort((left, right) => (right.issueTracker?.updatedAt ?? 0) - (left.issueTracker?.updatedAt ?? 0) || left.id.localeCompare(right.id)) };
     }),
     command: (value: unknown) => storage.withDatabase(database => {
-      archiveHistoricalRequirements(database);
       const command = object(value);
       const operationKey = field(command.operationKey, '操作标识');
       const requestHash = createHash('sha256').update(JSON.stringify([localProfile.mis, command])).digest('hex');

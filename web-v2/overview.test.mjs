@@ -66,14 +66,14 @@ test('总览偏好持久化、恢复与交办去重', async (t) => {
     .prepare(
       'INSERT INTO biz_project(id,name,purpose,owner,rules_json,version,archived_at,created_at) VALUES (?,?,?,?,?,1,NULL,?)',
     )
-    .run('ai-work-os', '隔离验证', '验证交办', 'local-user', '{}', Date.now());
+    .run('everbrush', '隔离验证', '验证交办', 'local-user', '{}', Date.now());
   database
     .prepare(
       'INSERT INTO biz_resource(id,kind,canonical_uri,local_path,created_at,project_id,purpose,allowed_actions_json) VALUES (?,?,?,?,?,?,?,?)',
     )
-    .run('local', 'directory', '隔离项目', root, Date.now(), 'ai-work-os', '验证', '[]');
+    .run('local', 'directory', '隔离项目', root, Date.now(), 'everbrush', '验证', '[]');
   const input = {
-    projectId: 'ai-work-os',
+    projectId: 'everbrush',
     requestId: randomUUID(),
     description: '请评估隔离项目并给下一步建议，不发布或部署：检查台账',
   };

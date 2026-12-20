@@ -29,7 +29,7 @@ export function recordChange(db:DatabaseSync,input:Record<string,unknown>){
   if(previous){
    if(previous.input_json!==encoded)throw Error('该请求已用于另一项操作');
   }else{
-   const issue=db.prepare("SELECT * FROM biz_evolution_issue WHERE id=? AND project_id='ai-work-os'").get(issueId);
+   const issue=db.prepare("SELECT * FROM biz_evolution_issue WHERE id=? AND project_id='everbrush'").get(issueId);
    if(!issue)throw Error('该项目仅支持查看');
    const proposal=db.prepare('SELECT * FROM biz_improvement_proposal WHERE id=?').get(proposalId);
    if(!proposal)throw Error('未找到改进建议');

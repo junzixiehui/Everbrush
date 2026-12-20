@@ -4,7 +4,7 @@ import { SignalError, checkedJson, optionalText, record, text, timestamp } from 
 
 const manualConnector = 'builtin:manual-entry@1';
 const manualAdapter = 'builtin:user-request@1';
-export const webhookCredentialPattern = /^env:AI_WORK_OS_SIGNAL_[A-Z][A-Z0-9_]{0,80}$/;
+export const webhookCredentialPattern = /^env:EVERBRUSH_SIGNAL_[A-Z][A-Z0-9_]{0,80}$/;
 function manifest(id: string) { return { id, implementationVersion: '1.0.0', hostContractVersion: 1 as const }; }
 function content(value: Record<string, unknown>, manual: boolean): SignalDraft['content'] {
   if (manual) {
@@ -21,7 +21,7 @@ function content(value: Record<string, unknown>, manual: boolean): SignalDraft['
 export function builtinIntegrations(): SignalIntegration[] {
   const manual: SignalIntegration = {
     descriptor: instanceId => ({ id: 'local-manual-v1', label: '本机人工输入', sourceType: 'manual_input', connectorRef: manualConnector,
-      adapterRef: manualAdapter, receiveModes: ['manual'], systemKey: 'ai-work-os', namespaceKey: instanceId,
+      adapterRef: manualAdapter, receiveModes: ['manual'], systemKey: 'everbrush', namespaceKey: instanceId,
       resourceType: 'entry', resourceIds: ['manual-entry'], eventTypes: ['user_request'], ingestionReady: true, activationIssue: '' }),
     connector: { manifest: manifest(manualConnector), mode: 'manual', ready: () => true, authenticate: (_raw, _source, context) => {
       if (!context.actor) throw new SignalError(401, 'AUTHENTICATION_REQUIRED', '人工输入必须有已认证的本机身份。');
@@ -29,7 +29,7 @@ export function builtinIntegrations(): SignalIntegration[] {
     adapter: { manifest: manifest(manualAdapter), signalTypes: ['user_request'], normalize: (input, source, context) => {
       const value = record(input);
       return { externalEventId: text(value.submissionKey, '提交标识'), externalRevision: null, signalType: 'user_request', schemaVersion: 1,
-        resourceId: 'manual-entry', occurredAt: null, actorRef: { systemKey: 'ai-work-os', namespaceKey: source.listenScope.namespaceKey, kind: 'user', key: context.actor },
+        resourceId: 'manual-entry', occurredAt: null, actorRef: { systemKey: 'everbrush', namespaceKey: source.listenScope.namespaceKey, kind: 'user', key: context.actor },
         conversationRef: null, subjectRefs: [], content: content(value, true) };
     } },
   };

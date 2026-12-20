@@ -14,11 +14,11 @@ test('聊天确认后分派并完成目标工作流，重试不重复创建', as
   const send = payload => fetch(base + '/api/commands/chat-goal', {
     method: 'POST', headers: { origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   });
-  const input = { requestId: randomUUID(), projectId: 'ai-work-os', confirmed: true,
+  const input = { requestId: randomUUID(), projectId: 'everbrush', confirmed: true,
     title: '验收小刷子目标创建', requirement: '从聊天回执打开目标并核对完成条件' };
   try {
     database.prepare(`INSERT INTO biz_project(id,name,purpose,owner,rules_json,version,archived_at,created_at) VALUES (?,?,?,?,?,1,NULL,?)`)
-      .run(input.projectId, 'AI Work OS', '验证目标工作流', 'local-user', '{}', Date.now());
+      .run(input.projectId, 'EverBrush', '验证目标工作流', 'local-user', '{}', Date.now());
     assert.equal((await send({ ...input, confirmed: false })).status, 409);
     assert.equal((await send({ ...input, requirement: ' ' })).status, 409);
     assert.equal((await send({ ...input, projectId: 'missing' })).status, 409);

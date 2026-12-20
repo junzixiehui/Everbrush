@@ -25,7 +25,7 @@ export function submitDiagnosisDelivery(database, diagnosis, result, invocationI
   if (automaticAcceptanceReason) {
     const acceptanceId = randomUUID();
     writeRows(database, database.prepare(`INSERT INTO biz_acceptance(id,work_item_id,subject_version,verdict,decided_by,reason,decided_at,delivery_snapshot_id)
-      VALUES (?,?,?,'accepted','ai-work-os',?,?,?) RETURNING *`), [acceptanceId, diagnosis.work_item_id, version, automaticAcceptanceReason, now, snapshotId], checkSnapshot);
+      VALUES (?,?,?,'accepted','everbrush',?,?,?) RETURNING *`), [acceptanceId, diagnosis.work_item_id, version, automaticAcceptanceReason, now, snapshotId], checkSnapshot);
     for (const item of evidence) database.prepare(`WITH input_row(acceptance_id,evidence_link_id) AS (VALUES (?,?))
 UPDATE biz_acceptance SET evidence_ids=json_insert(evidence_ids,'$[#]',(SELECT evidence_link_id FROM input_row)) WHERE id=(SELECT acceptance_id FROM input_row) AND NOT EXISTS(SELECT 1 FROM (SELECT o.id AS acceptance_id,j.value AS evidence_link_id FROM biz_acceptance o,json_each(o.evidence_ids) j WHERE 1) WHERE acceptance_id IS (SELECT acceptance_id FROM input_row) AND evidence_link_id IS (SELECT evidence_link_id FROM input_row))`).run(acceptanceId, item.evidenceId);
     database.prepare("UPDATE biz_work_item SET version=?,status='completed' WHERE id=?").run(version, diagnosis.work_item_id);

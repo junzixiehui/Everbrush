@@ -27,7 +27,7 @@ function availablePort(): Promise<number> {
 
 async function startModel(root: string): Promise<Runtime> {
   const model = join(storagePaths(root).translation, 'hy-mt3', 'Hy-MT3-1.8B-Q4_K_M.gguf');
-  const binary = process.env.AI_WORK_OS_LLAMA_SERVER || '/opt/homebrew/bin/llama-server';
+  const binary = process.env.EVERBRUSH_LLAMA_SERVER || '/opt/homebrew/bin/llama-server';
   await Promise.all([access(model), access(binary)]);
   const port = await availablePort();
   const base = 'http://127.0.0.1:' + port;

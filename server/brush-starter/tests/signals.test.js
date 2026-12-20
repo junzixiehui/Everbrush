@@ -76,7 +76,7 @@ test('人工信号真实接收、原文保留、请求回读、并发去重和�
 }));
 
 test('签名推送验证原始字节、事件版本与数组顺序，错误签名及敏感内容不写事实', () => withSignals(async ({ source, post, get }) => {
-  const variable = 'AI_WORK_OS_SIGNAL_TEST_' + randomBytes(5).toString('hex').toUpperCase();
+  const variable = 'EVERBRUSH_SIGNAL_TEST_' + randomBytes(5).toString('hex').toUpperCase();
   const secret = randomBytes(32).toString('hex'); process.env[variable] = secret;
   try {
     const configured = await source('push', 'env:' + variable);
@@ -271,7 +271,7 @@ test('缺失凭据阻断签名来源启用，信号正文中的凭据拒绝入�
   const integration = directory.catalog.integrations.find(entry => entry.sourceType === 'signed_json');
   const { sourceType, connectorRef, adapterRef, systemKey, namespaceKey, resourceType, resourceIds, eventTypes } = integration;
   const draft = (await command({ kind: 'sources', action: 'create', input: { name: '缺密钥接入', sourceType, connectorRef, adapterRef, receiveMode: 'push', ingestionMode: 'live',
-    listenScope: { systemKey, namespaceKey, resourceType, resourceIds, eventTypes }, credentialRef: 'env:AI_WORK_OS_SIGNAL_UNCONFIGURED_' + randomBytes(5).toString('hex').toUpperCase(), collectionSkillRef: null, projectHints: [] } }))[1].record;
+    listenScope: { systemKey, namespaceKey, resourceType, resourceIds, eventTypes }, credentialRef: 'env:EVERBRUSH_SIGNAL_UNCONFIGURED_' + randomBytes(5).toString('hex').toUpperCase(), collectionSkillRef: null, projectHints: [] } }))[1].record;
   assert.equal((await command({ kind: 'sources', action: 'enable', id: draft.id, expectedRevision: 1 }))[0], 409);
   const configured = await source(); const sensitive = 'Bearer ' + randomBytes(32).toString('hex');
   const result = await post('/api/commands/v2/signals', { sourceId: configured.id, submissionKey: randomUUID(), text: sensitive });

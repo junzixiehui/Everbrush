@@ -43,7 +43,8 @@ export class CodexClient {
       '-c', publicSearch && !allowLocalReads && !readPersonalHistory ? 'web_search="live"' : 'web_search="disabled"', '-c', 'mcp_servers={}',
       ...disabledServers(storage.CODEX_HOME),
     ],
-    { stdio: 'pipe', env: { ...process.env, ...storage, AI_WORK_OS_TOKEN: '' } });
+    { stdio: 'pipe', env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
+      LANG: process.env.LANG, SystemRoot: process.env.SystemRoot, ...storage } });
     createInterface({ input: this.child.stdout }).on('line', line => {
       if (this.closed) return;
       try { this.receive(JSON.parse(line)); } catch (error) { this.fail(error); }
@@ -87,7 +88,7 @@ export class CodexClient {
     });
   }
   async initialize() {
-    await this.request('initialize', { clientInfo: { name: 'ai_work_os', version: '0.2.0' }, capabilities: { experimentalApi: true } });
+    await this.request('initialize', { clientInfo: { name: 'everbrush', version: '0.2.0' }, capabilities: { experimentalApi: true } });
     this.write({ method: 'initialized' });
   }
   fail(error) { if (!this.closed) { this.close(); this.onFailure(error); } }

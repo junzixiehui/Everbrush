@@ -55,7 +55,7 @@ function readSections(markdown: string) {
 function legacyPreferences() {
   return preferenceKinds.flatMap((kind) => {
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem('ai-work-os.project-overview.' + kind) ?? '[]');
+      const saved: unknown = JSON.parse(localStorage.getItem('everbrush.project-overview.' + kind) ?? '[]');
       return Array.isArray(saved)
         ? saved
             .filter(
@@ -83,7 +83,7 @@ function usePreferences(revision: number) {
       .then((saved) => {
         if (controller.signal.aborted) return;
         if (legacy.length)
-          for (const kind of preferenceKinds) localStorage.removeItem('ai-work-os.project-overview.' + kind);
+          for (const kind of preferenceKinds) localStorage.removeItem('everbrush.project-overview.' + kind);
         setItems(saved);
       })
       .catch((error) => {
@@ -156,7 +156,7 @@ function InputTopic({
     if (request.current?.description !== description) request.current = { description, id: crypto.randomUUID() };
     try {
       const result = await projectApi.delegate(request.current.id, description);
-      setCaseId(result.caseId ? run(result.caseId) : '/spaces?project=ai-work-os&work=' + request.current.id);
+      setCaseId(result.caseId ? run(result.caseId) : '/spaces?project=everbrush&work=' + request.current.id);
       setValue('');
       request.current = null;
     } catch (error) {

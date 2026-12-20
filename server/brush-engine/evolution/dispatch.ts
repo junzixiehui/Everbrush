@@ -30,9 +30,9 @@ export function linkedWork(db: DatabaseSync, issueId: string) {
 export function dispatchIssue(db:DatabaseSync, storage:V2Storage, root:string, issueId:string,
   phase:'implement'|'verify'|'analyze', directive:string, repairOf?:string, requestedWorkId?:string) {
   const issue = storage.withDatabase(v2=>v2.prepare('SELECT * FROM biz_evolution_issue WHERE id=?').get(issueId));
-  if (!issue || issue.project_id !== 'ai-work-os') throw Error('仅允许本项目已登记的问题。');
+  if (!issue || issue.project_id !== 'everbrush') throw Error('仅允许本项目已登记的问题。');
   const employee = evolutionEmployee(db,root,storage,String(issue.owner));
-  if (employee.status !== 'active' || !employee.projectRefs.includes('ai-work-os')) throw Error('主责员工不可用');
+  if (employee.status !== 'active' || !employee.projectRefs.includes('everbrush')) throw Error('主责员工不可用');
   const criteria = String(issue.criteria);
   if (requestedWorkId) {
     const existing=linkedWork(db,issueId).find(work=>work.workId===requestedWorkId);
@@ -57,7 +57,7 @@ export function dispatchIssue(db:DatabaseSync, storage:V2Storage, root:string, i
       if (phase==='verify' && (!implementation || (!repeat && !supplement && prior?.phase!=='implement'))) throw Error('尚无已完成的改进执行');
       if (phase==='implement' && prior?.phase==='verify' && issue.status!=='recurred' &&
           (issue.status!=='improving' || (!repairOf && implementation?.purpose===directive))) throw Error('请查看原复验结果后提交修订范围');
-      let projectId='ai-work-os';
+      let projectId='everbrush';
       const assignee = employee;
       if(repairOf && (phase!=='implement' || prior?.workId!==repairOf || implementation?.repairOf ||
           implementation?.purpose!==directive || prior.phase!=='verify')) throw Error('复验或原授权已变化');

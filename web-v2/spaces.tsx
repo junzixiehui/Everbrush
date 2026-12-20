@@ -510,7 +510,7 @@ function App() {
     [query, search] = useState('');
   const [visited, remember] = useState<string[]>([]);
   const projects = overview?.projects ?? [];
-  const id = params.get('project') ?? projects.find((p) => p.id === 'ai-work-os')?.id ?? projects[0]?.id;
+  const id = params.get('project') ?? projects.find((p) => p.id === 'everbrush')?.id ?? projects[0]?.id;
   useEffect(() => {
     if (pathname !== '/spaces')
       location.replace(pathname === '/now' ? '/' : (['/runs','/signals'].includes(pathname) ? pathname+'#' : '/runs#') + pathname + routeQuery);

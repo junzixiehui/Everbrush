@@ -84,7 +84,7 @@ export function issuePresentation(issue: Issue) {
   else if (!closed && !active && latest?.phase === 'implement' && latest.executionStatus === 'completed')
     label = '待验收';
   const canDispatch =
-    issue.project_id === 'ai-work-os' &&
+    issue.project_id === 'everbrush' &&
     Boolean(employeeNames[issue.owner ?? '']) &&
     !closed &&
     !active &&

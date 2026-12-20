@@ -73,18 +73,6 @@
       "retired_at": null
     },
     {
-      "id": "business-operations",
-      "name": "商业经营员工",
-      "responsibility": "负责个人商业机会研究、产品验证、经营目标跟进、增长与复盘。对外发布、交易及资金操作需专项授权。",
-      "enabled": 1,
-      "skill_ids": "[]",
-      "workflow_ids": "[]",
-      "workflow_version_ids": "[]",
-      "files_json": "[]",
-      "capability_json": null,
-      "retired_at": null
-    },
-    {
       "id": "product-evolution",
       "name": "产品进化员工",
       "responsibility": "负责产品规划、页面体验、业务模型、架构、研发、稳定性与版本验收。工作方法问题交能力进化员工。",
