@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {createApplication} from '../server/brush-adaptor/api/http.ts';
 import {openDatabase} from '../server/brush-infrastructure/persistence/database.js';
 import {testRoot} from '../server/brush-starter/tests/paths.js';
-import {frontend} from './server.mjs';
+import {frontend, port} from './server.mjs';
 
 test('二版需求通过本机代理验证版本冲突、文档、归档和删除',async t=>{
   const root=mkdtempSync(join(testRoot,'requirements-frontend-'));
@@ -22,7 +22,7 @@ test('二版需求通过本机代理验证版本冲突、文档、归档和删�
   });
   backend.listen(0,'127.0.0.1');await once(backend,'listening');
   app.listen(0,'127.0.0.1');await once(app,'listening');
-  const host='127.0.0.1:4397';
+  const host='127.0.0.1:'+port;
   function call(path,body,origin='http://'+host){
     return new Promise((resolve,reject)=>{
       const req=request({hostname:'127.0.0.1',port:app.address().port,path,method:body?'POST':'GET',
@@ -44,7 +44,8 @@ test('二版需求通过本机代理验证版本冲突、文档、归档和删�
     .run(projectId,'隔离项目','核验需求页面','local-user',Date.now());
   const url='/api/commands/v2/requirements';
   const sync='/api/commands/v2/requirement-sync';
-  assert.equal((await call(sync,{action:'enable'})).status,400);
+  // The public app has no external requirement synchronizer.
+  assert.equal((await call(sync,{action:'enable'})).status,403);
   assert.equal((await call(sync,{action:'import',operationKey:randomUUID()})).status,403);
   assert.equal((await call(sync,{action:'install'},'https://example.org')).status,403);
   assert.equal((await call('/api/commands/v2/work-preview',{kind:'employee',messages:[]})).status,400);
@@ -64,6 +65,9 @@ test('二版需求通过本机代理验证版本冲突、文档、归档和删�
   assert.equal(workspace.documents.length,1);
   assert.equal(workspace.documents[0].content,doc.content);
   assert.equal((await call(url+'/'+id+'/chat',{id:randomUUID(),message:''})).status,400);
+  const retired = await call(url+'/'+id+'/chat',{id:randomUUID(),action:'release',message:'检查已移除的快捷操作'});
+  assert.equal(retired.status,400);
+  assert.match(retired.data.error.message,/不支持此需求操作/);
   await ok(url,{action:'archive',id,expectedRevision:saved.revision,operationKey:randomUUID()});
   const archived=(await ok(read+'?view=all')).requirements.find(r=>r.id===id);
   assert.ok(archived.archived);

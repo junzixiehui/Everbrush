@@ -20,8 +20,8 @@ const actions: Record<string, { title: string; instruction: string }> = {
   documents: { title: '需求资料索引', instruction: '读取当前 需求管理平台 正文及关联文档，通过需求编号与明确标题查找评审或会议关联材料。整理产品文档、技术方案、验收文档、依赖方方案，逐项列出可验证的来源链接及关联依据。未证实的候选明确标注待确认。' },
   schedule: { title: '需求排期', instruction: '用户点击排期，授权为 local-user 创建并完善当前需求个人排期，从绑定能力中选择适用的排期技能，覆盖评审、方案设计、开发、联调、ST验收和发布。保留其他人安排；缺精确日期按创建、开发、提测和上线锚点预估并标注，只有锚点缺失或冲突才询问。先查重，实际创建或更新并确认排期后回读，不只输出建议。' },
   submitTest: { title: '创建提测单', instruction: '用户点击提测，授权本轮创建当前需求的 需求管理平台 提测单并流转到待提测。从绑定能力中选择提测与平台技能，检查现有提测单、关联分支、子类型、环境、版本与证据，输入齐备则实际执行并回读。失败核对流水线。只向当前需求已明确关联的群聊通知 QA 和产品已提测，无群则跳过；不创建群，不向候选群发送。记录提测单 ID、链接、最终状态、通知结果和未完成步骤。' },
-  preRelease: { title: '上预发布', instruction: '仅本轮当前需求。先核实仓库、需求分支、基线、测试证据和仅预发布的流水线定义，确认不会自动进入生产。对比最近正式制品和本次待提交代码，检查接口、IDL、注解、DTO、依赖及版本，说明是否需要正式包。已发布相同内容复用并核验。需要新包时先确认需求关联群、前端负责人和版本，测试通过后按项目规范打正式包，回读 Maven 坐标和校验值，上传 ThriftHub 并核验发布状态与生成定义，再在明确关联的需求群聊实际 @对应前端，附版本、变化和链接，回读消息。无需发包跳过上传和通知。随后仅提交本需求已验证的改动（含必要版本修改）并 push 当前需求分支，无改动不空提交，禁止强推。确认远端 SHA 与验收代码及制品一致，使用绑定的流水线技能启动对应预发布流水线，回读任务 ID、链接、环境、分支、SHA 和状态。逐步查重，重试先对账，缺信息、授权、能力、失败或结果不明时暂停后续并在聊天说明已完成步骤和恢复方式。禁止生产发布、绕过审批或将启动当作部署成功。' },
-  release: { title: '上线', instruction: '先读取绑定的 requirement-release。按本轮消息核对 需求管理平台、候选版本、预发证据、生产流水线和 变更记录。明确要求建草稿时，匹配已有单则返回链接，查重为空且目标明确则创建一张草稿并回读。送审和执行条件缺口写入发布前核验，不阻止保存草稿。查询、旧版泛化上线请求只读。本入口不送审、不通知、不触发作业、不修改 需求管理平台，不代为生产发布或回滚。' },
+  preRelease: { title: '上预发布', instruction: '仅本轮当前需求。先核实仓库、需求分支、基线、测试证据和仅预发布的流水线定义，确认不会自动进入生产。对比最近正式制品和本次待提交代码，检查接口、IDL、注解、DTO、依赖及版本，说明是否需要正式包。已发布相同内容复用并核验。需要新包时先确认需求关联群、前端负责人和版本，测试通过后按项目规范打正式包，回读 Maven 坐标和校验值，按项目配置核验制品发布状态与生成定义，再在明确关联的需求群聊实际 @对应前端，附版本、变化和链接，回读消息。无需发包跳过上传和通知。随后仅提交本需求已验证的改动（含必要版本修改）并 push 当前需求分支，无改动不空提交，禁止强推。确认远端 SHA 与验收代码及制品一致，使用绑定的流水线技能启动对应预发布流水线，回读任务 ID、链接、环境、分支、SHA 和状态。逐步查重，重试先对账，缺信息、授权、能力、失败或结果不明时暂停后续并在聊天说明已完成步骤和恢复方式。禁止生产发布、绕过审批或将启动当作部署成功。' },
+  launchCheck: { title: '上线', instruction: '只根据当前需求提供的版本、测试验收、预发布和审批证据检查上线条件。逐项说明已满足、缺失和待确认的条件，给出下一步。不得调用外部工具、创建或修改记录、发送消息、送审、发布或回滚。' },
 };
 
 export function recoverRequirementChats(storage: V2Storage) {
@@ -81,15 +81,15 @@ export function registerRequirementWorkspace(app: Hono, storage: V2Storage, lega
       return context.json(existing);
     }
     const busy = storage.withDatabase(database => database.prepare(`SELECT id FROM (SELECT id,requirement_id,prompt,answer,status,error,created_at FROM run_conversation_turn WHERE channel='requirement') WHERE requirement_id=? AND status='running'`).get(requirement.id));
+    if (input.action !== undefined && input.action !== 'execute' && (typeof input.action !== 'string' || !Object.hasOwn(actions, input.action))) {
+      return context.json({ error: { message: '不支持此需求操作，请刷新页面。' } }, 400);
+    }
     if (busy) return context.json({ error: { message: '当前需求还有一轮跟进正在处理。' } }, 409);
     const model = readDefaultModel(legacy);
     const role = legacy.prepare("SELECT responsibility AS instructions FROM cfg_digital_employee WHERE id='followup'").get();
     let skills;
     try {skills=employeeSkillDescriptors(storage,'followup',input.id);}
     catch(error) {return context.json({error:{message:(error as Error).message}},409);}
-    if (input.action === 'release' && !skills.some(skill => skill.id === 'requirement-release')) {
-      return context.json({error:{message:'请先恢复上线交接技能及依赖，未启动发布。'}},409);
-    }
     storage.withDatabase(database => database.prepare(`INSERT INTO run_conversation_turn(channel,id,requirement_id,prompt,answer,status,error,created_at) VALUES('requirement',?,?,?,coalesce(NULL,''),'running',NULL,?)`)
       .run(input.id, requirement.id, input.message, Date.now()));
     const action = actions[input.action] ?? actions.plan;
@@ -117,7 +117,7 @@ export function registerRequirementWorkspace(app: Hono, storage: V2Storage, lega
     try { projectRoot = verifyProjectDirectory(legacy.prepare(projectDirectoryQuery).get(requirement.projectId)?.local_path); }
     catch { /* The employee can investigate a project without a registered local checkout. */ }
     void conversationalCodex({ database: legacy, projectId: requirement.projectId, conversationId: 'requirement:' + requirement.id,
-      root: projectRoot, model, enableShell: true, timeoutMs: ['design','develop','verify','preRelease','release'].includes(input.action) ? 1800000 : input.action === 'schedule' ? 600000 : 180000,
+      root: projectRoot, model, enableShell: input.action !== 'launchCheck', timeoutMs: ['design','develop','verify','preRelease'].includes(input.action) ? 1800000 : input.action === 'schedule' ? 600000 : 180000,
       onEvent: (method: string, event: Parameters<typeof recordRequirementChatEvent>[3]) =>
         recordRequirementChatEvent(storage, input.id, method, event),
       developerInstructions: `你是需求推进员工。职责：${role?.instructions ?? '跟进需求上下文、进度和风险'}。

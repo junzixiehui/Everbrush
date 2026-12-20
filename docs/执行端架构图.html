@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>执行端架构图 · EverBrush</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.45 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#142e45;--line:#c2d2df}
+body,h1,h2,h3,p{margin:0}
+body{background:#eff4f8}
+header,.tools,.brand,h2,h3,.joint,.policy{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;padding:13px 2%;background:white;border-bottom:1px solid var(--line)}
+.brand{gap:15px}h1{font-size:22px}strong{font-size:13px;letter-spacing:1.8px;color:#126455}
+.tools{gap:5px}button,output{font:inherit;font-size:14px;font-weight:600;color:inherit;white-space:nowrap}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#075e59;background:#e1f4f1;border-color:#8dcac1}output{min-width:54px;text-align:center}
+:focus-visible{outline:3px solid #16897d;outline-offset:-3px}
+#view{overflow:auto;overscroll-behavior:contain;background:radial-gradient(#cedbe5 .8px,transparent .9px) 0 0/18px 18px;cursor:grab}
+#view.drag{cursor:grabbing;user-select:none}
+#paper{overflow:hidden;position:relative;margin:auto}
+main{width:1620px;position:absolute;transform-origin:0 0;padding:20px}
+#body{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:16px}
+section,aside{background:var(--wash);color:var(--ink);border:1.5px solid var(--edge);padding:11px 14px 14px;border-radius:12px}
+.blue{--ink:#185a91;--wash:#e6f1fb;--edge:#a3c5e0}
+.green{--ink:#00685c;--wash:#e0f4ef;--edge:#96cfc3}
+.violet{--ink:#5743a0;--wash:#eceafa;--edge:#c2b8e6}
+.amber{--ink:#864611;--wash:#fff1db;--edge:#e4c090}
+.slate{--ink:#344d65;--wash:#e3ebf2;--edge:#b5c7d6}
+h2{gap:12px;font-size:21px;margin-bottom:10px}h2 b{font:700 15px/26px ui-monospace,monospace;background:var(--ink);color:#fff;padding:0 9px;border-radius:5px}
+h2 small{font-weight:500;font-size:15px;margin-left:auto}
+.cards,.bits,.base{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:10px}
+article{border-radius:8px;border:1px solid var(--edge);padding:10px;background:white;min-width:0}
+h3{font-size:18px;gap:6px;margin-bottom:8px}h3:before{content:"";width:4px;height:16px;background:var(--ink);border-radius:2px}
+.bits{grid-template-columns:1fr 1fr;gap:5px}
+.bits span,.policy span,.base span{background:#f5f8fb;border:1px solid #dbe4eb;border-radius:5px;padding:5px;text-align:center;color:#253d50;font-size:15px;display:grid;place-items:center}
+article p{margin-top:7px;padding:5px;background:var(--wash);text-align:center;border-radius:5px;font-size:14px;font-weight:600}
+.joint{justify-content:center;color:#415970;gap:16px;font-weight:600;height:35px;font-size:15px}
+.joint i{font-size:22px;font-style:normal;line-height:1}
+aside{display:flex;flex-direction:column;gap:11px}
+aside h2{margin:0}aside article{display:flex;flex-direction:column;flex:1}
+aside .bits{flex:1}aside .bits span{font-size:14.5px}
+aside h3{font-size:17px}
+.policy{gap:10px;margin:12px 0}.policy span{flex:1;background:white;padding:8px;display:block;border:1px solid var(--line)}.policy b{margin-right:9px;color:#105854}
+.base span{background:white;border-color:var(--edge);padding:8px;display:block}.base b{display:block;margin-bottom:4px;color:var(--ink);font-size:17px}
+#resources{margin-top:12px}
+@media(max-width:730px){header{flex-wrap:wrap;justify-content:center;padding:8px;gap:6px}.brand{gap:10px}.brand strong{font-size:11px}h1{font-size:18px}button{padding:6px 10px}}
+@page{size:A3 portrait;margin:7mm}
+@media print{header{display:none}body,#view{background:white;print-color-adjust:exact}#view{height:auto!important;overflow:visible}#paper{overflow:visible;width:auto!important;height:auto!important}main{position:static;transform:none!important;zoom:.43}}
+#interaction{margin-bottom:14px;--ink:#214e6d;--wash:#e2eef5;--edge:#abc7d8}
+#interaction .bits{grid-template-columns:1fr}
+.runtime{grid-column:1/-1;border:1px solid var(--edge);border-radius:8px;background:white;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.runtime h3{grid-column:1/-1;margin:0;font-size:16px}
+.sub{border:1px solid var(--edge);border-radius:6px;padding:7px}
+.sub b{display:block;text-align:center;margin-bottom:5px}
+#body .blue .bits span,#reuse .bits span{font-size:14px;padding:5px 2px}
+.violet>.cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+.violet>.cards>article:not(.runtime){grid-column:span 2;display:flex;flex-direction:column}
+.violet>.cards>article:not(.runtime)>.bits{flex:1}
+.violet>.cards>article.gate:not(.runtime),.violet>.cards>article#judgment{grid-column:span 3}
+.runtime>.bits{grid-column:1/3;grid-template-columns:repeat(4,1fr)}
+.runtime>p{margin:0}
+.runtime h3{font-size:18px}
+.tools a{font-size:14px;font-weight:600;color:#115c66;text-decoration:none;padding:6px 9px}
+.tools a:hover{text-decoration:underline}
+#relations{margin-top:18px;padding:16px;line-height:1.5}
+#relations article{padding:12px;color:var(--ink);text-align:center}
+#relations h3{font-size:17px;justify-content:center}
+#relations article>div:not(.bits){color:#405468;margin-top:7px}
+#relations p{font-size:15px;padding:7px}
+.links,.parts,.middle{display:grid;align-items:stretch;grid-template-columns:1fr 110px 1.2fr 110px 1fr}
+.edge{align-self:center;text-align:center;font-size:14px;font-weight:600}
+.edge:after{content:"";display:block;background:currentColor;width:85%;height:13px;margin:3px auto;clip-path:polygon(0 43%,85% 43%,85% 0,100% 50%,85% 100%,85% 57%,0 57%)}
+.mount:after{transform:rotate(180deg)}
+.parts,.middle{grid-template-columns:2.22fr 1fr;gap:12px}
+.middle,.legend{text-align:center;font-weight:600;margin:10px auto}
+.parts .green .bits{grid-template-columns:repeat(5,1fr)}
+.ports{margin-top:12px;grid-template-columns:1.18fr 116px 1.25fr 116px 1fr}
+.ports .green h3:before{display:none}
+.ports .green h3:after{content:""}
+.legend{font-size:14px;color:#485d76}
+.example{display:flex;align-items:center;gap:9px;margin-top:8px}
+.example span,.example b{background:white;padding:9px 11px;border-radius:5px;text-align:center;flex:1;white-space:nowrap}
+.example b{background:#166960;color:white;flex:0 0 210px}
+.example.actual b{background:#845421}
+.example.actual span:last-child{flex:1.55}
+.example i{font-style:normal;font-size:20px}
+@media(max-width:730px){.tools{flex-wrap:wrap;justify-content:center}.tools a{padding:5px}}
+#relations code{font-size:13px;color:#3c6170}
+@media print{main{zoom:.41}}
+</style>
+</head>
+<body>
+<header><div class="brand"><strong>EVERBRUSH</strong><h1>执行端架构图</h1></div>
+<div class="tools" aria-label="画布缩放"><a href="#overview">架构总览</a><a href="#relations">模块调用</a><button id="fit">整图</button><button id="wide">适宽</button><button id="less" aria-label="缩小">−</button><output id="scale"></output><button id="more" aria-label="放大">＋</button><button id="reset">原始大小</button></div></header>
+<div id="view" tabindex="0" aria-label="执行端架构图，可拖动画布或用方向键移动"><div id="paper"><main id="overview">
+<section id="interaction" class="blue"><h2><b>入口</b>执行交互与展示层<small>读取各层状态与产物　·　用户操作交回负责模块，浏览不触发执行</small></h2>
+<div class="cards" style="--cols:6"><article><h3>工作台</h3><div class="bits"><span>当前任务</span><span>全局关注项</span></div></article>
+<article><h3>全景展示</h3><div class="bits"><span>计划与实际路径</span><span>节点状态与依赖</span></div></article>
+<article><h3>人机交互</h3><div class="bits"><span>澄清与选择</span><span>审批与验收</span></div></article>
+<article><h3>会话交互</h3><div class="bits"><span>员工对话</span><span>补充材料与追问</span></div></article>
+<article><h3>产出展示</h3><div class="bits"><span>最终交付与版本</span><span>节点与过程产物</span></div></article>
+<article><h3>执行追溯</h3><div class="bits"><span>历史操作与日志</span><span>来源与验收证据</span></div></article></div></section>
+<div id="body"><div><section class="blue"><h2><b>01</b>信号接入层<small>接收外部消息与内部回执，保留原始来源</small></h2>
+<div class="cards" style="--cols:4">
+<article><h3>信号接入引擎</h3><div class="bits"><span>用户直接委托</span><span>群聊与会议纪要</span><span>订阅与告警</span><span>系统执行回执</span></div></article>
+<article><h3>自动化触发</h3><div class="bits"><span>定时与周期</span><span>事件与回调</span><span>记录触发来源</span><span>标记所属期次</span></div></article>
+<article><h3>消息处理</h3><div class="bits"><span>核对来源身份</span><span>解析正文与附件</span><span>统一格式与时间</span><span>保留原件和引用</span></div></article>
+<article><h3>可靠投递</h3><div class="bits"><span>重复消息识别</span><span>顺序与时效检查</span><span>投递确认与补投</span><span>失败隔离与重放</span></div></article>
+</div></section>
+<div class="joint"><i>↓</i>标准化信号 · 来源、时间、正文与关联线索</div>
+<section class="blue"><h2><b>02</b>工作研判与路由层<small>所有业务共用入口判断，一条信号可拆成多件事</small></h2>
+<div class="cards" style="--cols:4">
+<article><h3>主动工作发现</h3><div class="bits"><span>扫描授权来源</span><span>识别遗漏承诺</span><span>比对已有事项</span><span>提出候选工作</span></div></article>
+<article><h3>工作研判引擎</h3><div class="bits"><span>拆分独立事项</span><span>识别意图与承诺</span><span>区分建议和决定</span><span>判断是否需行动</span></div></article>
+<article><h3>上下文关联</h3><div class="bits"><span>查找项目与对象</span><span>匹配已有工作</span><span>核实缺失事实</span><span>识别待澄清问题</span></div></article>
+<article><h3>工作路由引擎</h3><div class="bits"><span>仅记录或待澄清</span><span>续接已有事项</span><span>选择业务模块</span><span>保存去向与依据</span></div></article>
+</div></section>
+<div class="joint"><i>↓</i>持续负责 → 03 业务推进　　一次性委托 → 04 通用工作与执行　　仅同步 → 记录后结束</div>
+<section class="green"><h2><b>03</b>业务推进层<small>各自提供验收标准，目标与需求可独立推进或多对多关联</small></h2>
+<div class="cards" style="--cols:3">
+<article id="goal"><h3>目标推进引擎</h3><div class="bits"><span>理解目标与澄清</span><span>定义目标与变更</span><span>确定负责人和策略</span><span>规划阶段与里程碑</span><span>跟进进展与调整</span><span>判断达成或转维护</span></div><p>提供目标标准 · 阶段、单期与整体结果</p></article>
+<article><h3>需求推进引擎</h3><div class="bits"><span>受理与范围澄清</span><span>方案评审与变更</span><span>排期与协作分工</span><span>研发与联调跟进</span><span>测试与发布确认</span><span>交付及影响回传</span></div><p>提供需求标准 · 约定范围与可用性</p></article>
+<article id="cases"><h3>问题处理与跟进引擎</h3><div class="bits"><span>咨询答疑</span><span>客诉排查与反馈</span><span>告警与故障处理</span><span>定位原因与影响</span><span>协调处置与复核</span><span>反馈、关闭或重开</span></div><p>提供问题标准 · 答清、反馈或恢复</p></article>
+</div></section>
+<div class="joint"><i>↓</i>业务结果、边界、验收标准　　　 <i>↑</i>执行回执、验收结论、剩余差距</div>
+<section class="violet"><h2><b>04</b>通用工作与执行层<small>工作项承接责任，计划描述路径，运行记录实际经过</small></h2>
+<div class="cards" style="--cols:3">
+<article><h3>工作准入</h3><div class="bits"><span>核对委托与权限</span><span>检查材料与依赖</span><span>识别重复和冲突</span><span>判定放行或等待</span></div><p>缺授权或决定时生成关注项</p></article>
+<article><h3>工作项管理</h3><div class="bits"><span>创建或复用工作项</span><span>确认责任与授权</span><span>跟踪协作承诺</span><span>回填进度与结果</span></div><p>承接事项 · 明确谁对交付负责</p></article>
+<article id="path"><h3>编排引擎</h3><div class="bits"><span>拆分任务与依赖</span><span>并行、分支与汇合</span><span>选择工作流或技能</span><span>调整路径并留版本</span></div><p>工作路径管理 · 计划、分支与换版</p></article>
+<article><h3>自动化执行引擎</h3><div class="bits"><span>规则启停与条件匹配</span><span>周期与期次管理</span><span>前置条件与授权</span><span>创建或续接工作</span><span>防重复与漏跑补偿</span><span>追踪结果与下次执行</span></div><p>到期或事件触发 · 提交就绪工作</p></article>
+<article><h3>调度引擎</h3><div class="bits"><span>核对前置条件</span><span>排队、并发与领取</span><span>就绪任务派发</span><span>暂停、取消与重试</span></div><p>控制运行时机 · 满足条件才派工</p></article>
+<article><h3>工作流引擎</h3><div class="bits"><span>固定流程定义版本</span><span>解析节点输入输出</span><span>按条件推进分支</span><span>断点续接与回退</span></div><p>复用既定步骤 · 就绪节点交调度</p></article>
+<article class="gate"><h3>阶段准入与退出检查</h3><div class="bits"><span>校验阶段前提</span><span>检查必需证据</span><span>核对审批和版本</span><span>通过、等待或退回</span></div><p>业务定义条件 · 代码控制阶段切换</p></article>
+<article id="judgment"><h3>通用验收引擎</h3><div class="bits"><span>锁定验收对象版本</span><span>加载业务验收标准</span><span>逐项核验证据</span><span>记录判断与复验</span></div><p>通过 · 退回 · 待核实 · 转人工</p></article>
+<article class="runtime"><h3>通用执行引擎</h3>
+<div class="bits"><span>选择执行器</span><span>启动与取消</span><span>隔离失败与超时</span><span>记录实际执行路径</span></div><p>按任务选择执行方式 · 统一回传结果</p>
+<div class="sub"><b>通用任务运行</b><div class="bits"><span>工具与程序调用</span><span>输入输出校验</span><span>执行尝试与回执</span><span>故障处理与恢复</span></div></div>
+<div class="sub"><b>数字员工运行管理</b><div class="bits"><span>身份与职责装配</span><span>授权技能与知识</span><span>记忆与上下文装配</span><span>员工协作与交接</span></div></div>
+<div class="sub"><b>模型与会话管理</b><div class="bits"><span>模型选择与校验</span><span>会话创建与恢复</span><span>多轮交互与中断</span><span>工具调用与记录</span></div></div>
+</article>
+</div></section>
+</div>
+<aside class="amber"><h2><b>跨层</b>运行与改进</h2>
+<article id="follow"><h3>自主运行监督与观测</h3><div class="bits"><span>运行状态跟踪</span><span>日志与链路观测</span><span>超时与停滞检测</span><span>漏做与重复检测</span><span>异常影响分析</span><span>核对实际效果</span><span>请求调度恢复</span><span>复核或升级处理</span></div><p>覆盖各层 · 调度执行恢复动作</p></article>
+<article><h3>评测引擎</h3><div class="bits"><span>确定评测对象</span><span>固定能力版本</span><span>选择案例与基线</span><span>隔离评测环境</span><span>运行重复试验</span><span>逐项评分与归因</span><span>对比回归结果</span><span>记录报告与证据</span></div><p>检验能力表现 · 不代替业务验收</p></article>
+<article><h3>自进化引擎</h3><div class="bits"><span>收集失败与反馈</span><span>归并重复问题</span><span>复盘分析原因</span><span>形成改进建议</span><span>授权后安排实施</span><span>独立复验与回归</span><span>批准后启用版本</span><span>跟踪效果与回滚</span></div><p>复发续接原问题 · 保留版本与证据</p></article></aside></div>
+<div class="policy"><span><b>代码控制</b>权限、依赖、版本、状态流转与防重复</span><span><b>模型判断</b>分析意图、补查事实、提出路径与调整方案</span><span><b>人工决定</b>业务取舍、重要变更、授权与必要验收</span></div>
+<div id="reuse"><section class="green"><h2><b>共用</b>公共能力层<small>一级模块　/　下设 10 个二级模块　·　各层按权限复用</small></h2>
+<div class="cards" style="--cols:5">
+<article><h3>上下文获取引擎</h3><div class="bits"><span>识别信息缺口</span><span>选择来源与检索</span><span>去重关联与摘要</span><span>标注出处与补查</span></div></article>
+<article><h3>记忆引擎</h3><div class="bits"><span>提取决定与经验</span><span>区分适用范围</span><span>按场景召回</span><span>纠正与失效管理</span></div></article>
+<article><h3>知识库引擎</h3><div class="bits"><span>资料入库与索引</span><span>来源与版本管理</span><span>检索与引用</span><span>更新与过期检查</span></div></article>
+<article><h3>技能引擎</h3><div class="bits"><span>发现员工已绑技能</span><span>校验依赖与版本</span><span>检查调用参数</span><span>返回结果与回执</span></div></article>
+<article><h3>外部系统连接与适配</h3><div class="bits"><span>连接与认证</span><span>协议适配</span><span>限流与重试</span><span>回执核对</span></div></article>
+<article><h3>数字员工匹配</h3><div class="bits"><span>识别职责要求</span><span>筛选可用员工</span><span>核对能力与权限</span><span>推荐承接人</span></div></article>
+<article><h3>关注项与人工决定</h3><div class="bits"><span>统一生成与去重</span><span>澄清、审批与验收</span><span>记录决定和授权</span><span>关联原事项续办</span></div></article>
+<article><h3>等待与唤醒条件</h3><div class="bits"><span>登记等待对象</span><span>设定事件与期限</span><span>匹配解除条件</span><span>通知调度恢复</span></div></article>
+<article><h3>交付物与产物管理</h3><div class="bits"><span>节点与过程产物</span><span>最终交付与版本</span><span>验收快照</span><span>退回与重交</span></div></article>
+<article><h3>权限与证据</h3><div class="bits"><span>校验操作范围</span><span>核对授权有效期</span><span>关联产物与回执</span><span>保留版本和审计</span></div></article>
+</div></section>
+</div>
+<section class="slate" id="resources"><h2><b>依赖</b>执行资源层<small>配置端维护资源定义　·　执行端按权限使用并记录实际版本</small></h2><div class="cards" style="--cols:4"><article><h3>组织与能力资源</h3><div class="bits"><span>数字员工与角色</span><span>技能与工具</span><span>专业 Agent</span><span>工作流与模板</span></div></article>
+<article><h3>项目与信息资源</h3><div class="bits"><span>项目空间</span><span>本地代码仓库</span><span>知识库与资料</span><span>员工与项目记忆</span></div></article>
+<article><h3>接入与策略资源</h3><div class="bits"><span>订阅与自动化规则</span><span>数据连接与凭据引用</span><span>授权与运行策略</span><span>业务验收规则模板</span></div></article>
+<article><h3>模型与运行资源</h3><div class="bits"><span>模型与供应商</span><span>执行器与环境</span><span>工作目录与存储</span><span>并发与用量限制</span></div></article></div></section>
+<section class="slate" id="relations" aria-label="公共能力的分层与调用关系">
+<h2><b>代码分层</b>DDD 应用层 · 接口组装与引擎分包<small>调用向下，结果返回调用方　·　保留七个技术分包</small></h2>
+<div class="links">
+<article class="blue"><h3>入口适配 · brush-adaptor</h3><p>接收页面命令、信号或定时触发</p><div>使用 <code>brush-api</code> 定义的请求和响应格式</div></article>
+<div class="edge">提交请求</div>
+<article class="green"><h3>接口实现 · brush-application</h3><p>实现用例接口，组装参数、调用与响应</p><div>组织用例事务，调用引擎并返回结果</div></article>
+<div class="edge">请求判断</div>
+<article class="violet"><h3>应用层内的引擎 · brush-engine</h3><p>研判、编排、调度、自动化、执行与验收</p><div>返回下一步动作、材料缺口或等待条件</div></article>
+</div>
+<div class="middle"><div>↓　应用与引擎按需调用公共模块　·　业务引擎决定下一步</div><div>↓　应用与引擎共用领域规则</div></div>
+<div class="parts">
+<article class="green">
+<h3>公共能力的统一入口 · brush-engine/common/&lt;模块&gt;/index.ts</h3>
+<div class="bits"><span>上下文获取<code>context</code></span><span>记忆<code>memory</code></span><span>知识库<code>knowledge</code></span><span>技能<code>skill</code></span><span>外部连接<code>connector</code></span><span>员工匹配<code>employee-matching</code></span><span>关注项与决定<code>attention</code></span><span>等待与唤醒<code>waiting</code></span><span>交付物管理<code>artifact</code></span><span>权限与证据<code>authorization-evidence</code></span></div>
+<p>公共模块只处理通用规则，不导入业务引擎或应用用例。业务策略与验收标准由调用方传入。</p>
+</article>
+<article class="violet"><h3>领域规则 · brush-domain</h3><div class="bits"><span>对象与版本</span><span>状态转换</span><span>授权边界</span><span>业务约束</span></div><p>不访问数据库、模型或外部平台</p></article>
+</div>
+<div class="links ports">
+<article class="green"><h3>↓ 引擎与公共能力 · brush-engine</h3><div>调用领域规则，按需使用基础设施</div><p>外部依赖可以通过接口注入</p></article>
+<div class="edge">运行时调用</div>
+<article class="blue"><h3>基础设施实现接口 · brush-infrastructure</h3><div>实现仓储与外部连接，处理协议、认证和读写失败</div><p>SQLite　·　文件与 Git　·　模型客户端　·　外部平台</p></article>
+<div class="edge mount">启动时装配</div>
+<article><h3>启动装配 · brush-starter</h3><div>初始化连接，把具体实现交给使用方</div><p>负责启动、恢复、停止及依赖装配</p></article>
+</div>
+<div class="legend">代码归属　·　signal 信号　｜　triage 研判与路由　｜　business 目标、需求与问题　｜　execution 编排、调度、自动化与执行　｜　common 公共能力　｜　supervision 监督　｜　evaluation 评测　｜　evolution 自进化</div>
+<div class="example"><b>示例 · 补齐目标材料</b><span>目标引擎提出缺口</span><i>→</i><span>引擎调用公共上下文</span><i>→</i><span>适配器检索原文</span><i>→</i><span>公共模块返回证据</span><i>→</i><span>目标引擎复判</span></div>
+<div class="example actual"><b>依赖约束</b><span>Application 调用 Engine</span><span>Engine 可调用 Domain、Infrastructure</span><span>Engine 不反向调用 Application</span><span>Domain 不依赖技术实现</span></div>
+</section>
+</main></div></div>
+<script>
+const el=id=>document.getElementById(id);
+const view=el('view'),paper=el('paper'),chart=el('overview');
+let mode=innerWidth<760?'manual':'wide',z=.8;
+function zoom(next,manual=z){
+  const x=(view.scrollLeft+view.clientWidth/2)/z,y=(view.scrollTop+view.clientHeight/2)/z;
+  mode=next;
+  view.style.height=(innerHeight-document.querySelector('header').offsetHeight)+'px';
+  const w=chart.offsetWidth,h=chart.offsetHeight;
+  z=mode==='fit'?Math.min(view.clientWidth/w,view.clientHeight/h):mode==='wide'?view.clientWidth/w:Math.max(.15,Math.min(2,manual));
+  chart.style.transform='scale('+z+')';
+  paper.style.width=Math.floor(w*z)+'px';paper.style.height=Math.floor(h*z)+'px';
+  el('scale').textContent=Math.round(z*100)+'%';
+  for(const id of ['fit','wide'])el(id).setAttribute('aria-pressed',String(id===mode));
+  view.scrollTo(mode==='manual'?x*z-view.clientWidth/2:0,mode==='manual'?y*z-view.clientHeight/2:0);
+}
+el('fit').onclick=()=>zoom('fit');el('wide').onclick=()=>zoom('wide');
+el('more').onclick=()=>zoom('manual',z*1.2);el('less').onclick=()=>zoom('manual',z/1.2);
+el('reset').onclick=()=>zoom('manual',1);
+let drag;
+view.onpointerdown=e=>{
+  if(e.pointerType!=='mouse'||e.button!==0||e.target===view)return;
+  drag=[e.clientX+view.scrollLeft,e.clientY+view.scrollTop];
+  view.setPointerCapture(e.pointerId);view.classList.add('drag');
+};
+view.onpointermove=e=>{if(drag)view.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY)};
+view.onlostpointercapture=()=>{drag=null;view.classList.remove('drag')};
+function locate(){
+  const target=el(location.hash.slice(1));
+  if(target===chart)view.scrollTo(0,0);
+  else if(target)target.scrollIntoView({block:'start',inline:'nearest'});
+}
+document.querySelectorAll('.tools a').forEach(link=>link.onclick=event=>{
+  event.preventDefault();history.replaceState(null,'',link.hash);locate();
+});
+window.onhashchange=locate;window.onresize=()=>zoom(mode);
+zoom(mode);view.scrollTo(0,0);locate();
+</script>
+</body>
+</html>

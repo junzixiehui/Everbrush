@@ -37,7 +37,6 @@ files.set('/goals','goals.html');
 files.set('/theme.css','theme.css');
 writes.add('/api/commands/v2/goals/preview');
 writes.add('/api/commands/v2/work-preview');
-writes.add('/api/commands/v2/requirement-sync');
 files.set('/requirements','requirements.html');
 files.set('/runs','runs.html');
 files.set('/signals','signals.html');

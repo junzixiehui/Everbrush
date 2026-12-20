@@ -3,7 +3,7 @@ import { isAbsolute, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 
 const codeDirectories = new Set(['src', 'source', 'lib', 'bin', 'include', 'build', 'dist', 'target', 'node_modules', 'vendor', 'coverage', 'test', 'tests', 'tools', 'scripts', 'config']);
-const codeMarkers = new Set(['src', 'node_modules', 'package.json', 'pom.xml', 'go.mod', 'Cargo.toml', 'pyproject.toml', 'build.gradle', 'build.gradle.kts', 'Makefile']);
+const codeMarkers = new Set(['src', 'node_modules', 'package.json', 'pom.xml', 'go.mod', 'rust-toolchain', 'rust-toolchain.toml', 'pyproject.toml', 'build.gradle', 'build.gradle.kts', 'Makefile']);
 const sourceExtension = /\.(?:[cm]?[jt]sx?|java|kt|scala|go|py|rb|rs|php|swift|c|cc|cpp|h|hpp|cs|sh|sql|vue|svelte|css)$/i;
 const documentExtension = /\.(?:md|markdown|txt|rst|adoc|pdf|docx?|xlsx?|pptx?|csv|odt|ods|odp)$/i;
 

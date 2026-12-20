@@ -42,7 +42,7 @@ async function request<T>(url: string, body?: object): Promise<T> {
   if (!response.ok) throw new Error(result.error?.message ?? '操作失败，请重试。');
   return result;
 }
-export function RequirementTimeline({ requirement }: { requirement: RequirementDetail }) {
+export function requirementStages(requirement: RequirementDetail) {
   const source = requirement.issueTracker;
   if (!source) return null;
   const state = source.state;
@@ -56,6 +56,14 @@ export function RequirementTimeline({ requirement }: { requirement: RequirementD
     { name: '需求提测', caption: source.schedule?.test ? date(source.schedule.test) + ' 计划提测' : '' },
     { name: '需求上线', caption: source.schedule?.release ? date(source.schedule.release) + ' 计划上线' : '' },
   ];
+  return { stages, current, date };
+}
+
+export function RequirementTimeline({ requirement }: { requirement: RequirementDetail }) {
+  const timeline = requirementStages(requirement);
+  const source = requirement.issueTracker;
+  if (!timeline || !source) return null;
+  const { stages, current, date } = timeline;
   return <section className="requirement-progress"><ol className="requirement-stages">{stages.map((stage, index) => <li key={stage.name} aria-current={index === current ? 'step' : undefined}>
     <span>{stage.name}</span>{stage.caption && <small title={stage.caption}>{stage.caption.split(' ')[0]}{index>0&&<><br/>计划</>}</small>}
   </li>)}</ol>
@@ -156,8 +164,8 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
         <button disabled={busy || active} onClick={() => void send('develop', '开发：请按确认的方案开始或继续当前需求开发。')}>开发</button>
         <button disabled={busy || active} onClick={() => void send('verify', '测试验收：请验证当前需求版本并回填验收证据。')}>测试验收</button>
         <button disabled={busy || active} onClick={() => void send('submitTest', '提测：请创建提测单并跟进提测。')}>提测</button>
-        <button disabled={busy || active} title="按需发正式包、上传 ThriftHub 并通知前端，提交推送后启动预发布流水线" onClick={() => void send('preRelease', '上预发布：授权本轮按需打正式包、上传 ThriftHub 并在需求群 @前端，提交并推送本需求代码，启动预发布流水线。')}>上预发布</button>
-        <button disabled={busy || active} title="已有变更单直接查看，缺失时仅建草稿，不送审或发布" onClick={() => void send('release', '上线：请查重当前需求的 MCM，已有则返回链接，没有则创建一张上线草稿并回读。仅限草稿，不送审、不通知、不触发发布。')}>上线 · 建 MCM 草稿</button>
+        <button disabled={busy || active} title="按项目配置准备制品并启动预发布流水线" onClick={() => void send('preRelease', '上预发布：授权本轮按需打正式包并通知关联前端，提交并推送本需求代码，启动预发布流水线。')}>上预发布</button>
+        <button disabled={busy || active} title="核对上线条件，不执行发布" onClick={() => void send('launchCheck', '上线：请核对当前需求的上线条件，列出已有证据和待确认项。仅检查，不执行发布。')}>上线</button>
         </div></details>
         <button disabled={busy || active} onClick={() => void send('plan', '请根据当前需求给出下一步计划。')}>下一步计划</button>
       </div>

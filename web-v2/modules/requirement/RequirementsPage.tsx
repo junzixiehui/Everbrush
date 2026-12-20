@@ -4,6 +4,7 @@ import { hasPersonalRequirementSchedule, requirementAcceptanceBaseline, type Req
 import { FieldMultiSelect } from '../../components/ui/FieldMultiSelect';
 import { FieldSelect } from '../../components/ui/FieldSelect';
 import * as Menu from '@radix-ui/react-dropdown-menu';
+import { RequirementPanorama } from './RequirementPanorama';
 import { RequirementTimeline, RequirementWorkspace } from './RequirementWorkspace';
 import { Icon } from '../../components/icons/Icon';
 import { CreationChat } from '../../components/ui/CreationChat';
@@ -109,7 +110,8 @@ function AcceptanceEditor({ requirement, locked, save }: { requirement: Requirem
   </form>;
 }
 
-function RequirementSummary({ requirement, directory, locked, save, edit, resourceTarget, refresh }: {
+function RequirementSummary({ requirement, directory, locked, save, edit, resourceTarget, refresh, readError }: {
+  readError: string;
   requirement: RequirementDetail; directory: RequirementDirectory; locked: boolean; save: Save; edit: () => void; resourceTarget: HTMLElement | null; refresh: () => void;
 }) {
   const projectName = (id: string) => directory.projects.find(project => project.id === id)?.name ?? id;
@@ -123,6 +125,7 @@ function RequirementSummary({ requirement, directory, locked, save, edit, resour
         {requirement.issueTracker && <small className="requirement-sync-time">最近同步 {new Date(requirement.issueTracker.lastReadAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}</small>}
         {requirement.issueTracker && <><span className="requirement-personal-schedule">{requirement.issueTracker.state}</span>
           <small>个人排期 · {hasPersonalRequirementSchedule(requirement.issueTracker) ? '已排期' : '未排期'}</small></>}</p></div>
+      <RequirementPanorama requirement={requirement} refresh={refresh} readError={readError}/>
       <Menu.Root><Menu.Trigger className="requirement-more" disabled={locked} title="更多需求操作" aria-label="更多需求操作">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
       </Menu.Trigger><Menu.Portal><Menu.Content className="field-select-menu" align="end">
@@ -178,6 +181,7 @@ export function RequirementsPage() {
   const [directory, setDirectory] = useState<RequirementDirectory>();
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const [readError, setReadError] = useState('');
   const [editing, setEditing] = useState<'create' | 'update'>();
   const [pending, setPending] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -203,9 +207,10 @@ export function RequirementsPage() {
   useEffect(() => {
     const controller = new AbortController();
     request<RequirementDirectory>('/api/v2/requirements?view=all', { signal: controller.signal }).then(result => {
+      if (!controller.signal.aborted) setReadError('');
       if (!controller.signal.aborted) setDirectory(result);
     })
-      .catch(error => { if (!controller.signal.aborted) setError(error.message); });
+      .catch(error => { if (!controller.signal.aborted) setReadError(error.message); });
     return () => controller.abort();
   }, [reload, view]);
   useEffect(() => {
@@ -282,14 +287,15 @@ export function RequirementsPage() {
     <button className="goal-mobile-back" onClick={()=>document.body.classList.remove('mobile-goal')}>‹ 需求列表</button>
     {!editing&&requirement&&<button className="req-fold" aria-label={wide?'展开资料栏':'收起资料栏'} title={wide?'展开资料栏':'收起资料栏'} onClick={()=>setWide(!wide)}><Icon name="panel"/></button>}
     {notice && <p role="status">{notice}</p>}
+    {readError && <p role="alert">需求读取失败，{readError} <button onClick={() => setReload(value => value + 1)}>重新读取</button></p>}
     {error && <p role="alert">{error}</p>}
     {pending && <button className="button" disabled={busy} onClick={() => void save('', {})}>核对并重试原操作</button>}
     {!pending && error && <button className="quiet" onClick={() => { setError(''); setReload(value => value + 1); }}>重新读取</button>}
-    {!directory && !error && <p role="status">正在读取需求…</p>}
+    {!directory && !error && !readError && <p role="status">正在读取需求…</p>}
     {directory && editing==='create' && <NewRequirement directory={directory} save={save} close={()=>setEditing(undefined)}/>}
     {directory && editing==='update' && <RequirementEditor key={editing + id} directory={directory} requirement={requirement}
       locked={locked} save={save} cancel={() => setEditing(undefined)} />}
-    {directory && !editing && (requirement ? <RequirementSummary key={requirement.id} requirement={requirement} directory={directory}
+    {directory && !editing && (requirement ? <RequirementSummary key={requirement.id} requirement={requirement} directory={directory} readError={readError}
       locked={locked} save={save} edit={() => setEditing('update')} resourceTarget={resourceTarget} refresh={() => setReload(value=>value+1)} />
       : id&&<p role="alert">找不到此需求。</p>)}
   </article><div className="goal-journal" ref={setResourceTarget} /></div>;
