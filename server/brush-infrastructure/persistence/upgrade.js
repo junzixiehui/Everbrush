@@ -2,7 +2,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {constants} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 
-const version=11;
+const version=12;
 const forbiddenDDL=new Set([constants.SQLITE_CREATE_VIEW,constants.SQLITE_CREATE_TEMP_VIEW,
  constants.SQLITE_CREATE_TRIGGER,constants.SQLITE_CREATE_TEMP_TRIGGER]);
 const immutable={
@@ -104,6 +104,23 @@ export function currentModel(db) {
      CHECK(extensions_json IS NULL OR (json_valid(extensions_json) AND json_type(extensions_json)='object'));
      CREATE UNIQUE INDEX goal_assessment_once ON biz_goal_context(goal_id,goal_version,json_extract(extensions_json,'$.type'),json_extract(extensions_json,'$.assessmentId'))
        WHERE json_extract(extensions_json,'$.type') IN ('goal.assessment','goal.answers')`);
+  }
+  if (!empty && [7,8,9,10,11].includes(last.version)) {
+   const keys = db.prepare("PRAGMA index_info('work_external_requirement')").all();
+   const columns = db.prepare("PRAGMA table_info('biz_work_item')").all();
+   const checkpoint = columns.find(column => column.cid === keys[0]?.cid - 1);
+   if (keys.length !== 2 || !keys[0].name.endsWith('_space_id') ||
+       !keys[1].name.endsWith('_issue_id') || !checkpoint?.name.endsWith('_json') ||
+       columns[checkpoint.cid - 1]?.name !== 'criterion_ids') {
+    throw Error('Unexpected external requirement schema');
+   }
+   db.exec('ALTER TABLE biz_work_item RENAME COLUMN ' + quote(checkpoint.name) + ' TO checkpoints_json');
+   db.exec('ALTER TABLE biz_work_item RENAME COLUMN ' + quote(keys[0].name) + ' TO external_space_id');
+   db.exec('ALTER TABLE biz_work_item RENAME COLUMN ' + quote(keys[1].name) + ' TO external_issue_id');
+   db.prepare("UPDATE sys_object_version SET object_type='issue_observation' WHERE object_type=?")
+     .run(keys[0].name.slice(0, -'_space_id'.length) + '_observation');
+  }
+  if (empty || [7,8,9,10,11].includes(last.version)) {
    if(db.prepare('PRAGMA foreign_key_check').get()||db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')
     throw Error('EverBrush schema validation failed after migration');
    db.prepare('INSERT INTO sys_schema_migration VALUES (?,?,?)').run(version,fingerprint(db),Date.now());

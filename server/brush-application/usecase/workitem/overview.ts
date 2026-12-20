@@ -9,7 +9,7 @@ import { attentionWorkContext } from '../../../brush-infrastructure/outadaptor/r
 
 export function readOverview(database: DatabaseSync) {
   const signals = database.prepare(`SELECT s.id,s.source_id,s.external_event_id,s.received_at,s.status,
-    COALESCE(src.name,CASE WHEN alert.signal_id IS NOT NULL THEN '排查流水线-ADX告警'
+    COALESCE(src.name,CASE WHEN alert.signal_id IS NOT NULL THEN '系统告警'
       WHEN json_extract(sc.payload_json,'$.triggerType')='manual' THEN '手动新增' END,'未归属') AS source_name,c.id AS case_id,c.status AS case_status,
     COALESCE(w.project_id,routed.project_id,b.project_id,CASE WHEN alert.signal_id IS NOT NULL THEN route.project_id END) AS project_id,sc.payload_json,
     routed.id AS routed_work_id,routed.title AS routed_work_title,route.reason AS routing_reason,
@@ -61,7 +61,7 @@ export function readOverview(database: DatabaseSync) {
     AND json_extract(d.request_json,'$.issueStatus')='pending' AND w.status NOT IN ('completed','cancelled') AND w.owner=?`).all(localProfile.mis)
     .map(({ request_json, ...item }) => ({ ...item, detail: JSON.parse(String(request_json)).evidence }));
   const checkpoints = database.prepare("SELECT 1 FROM sqlite_schema WHERE name='biz_work_item'").get()
-    ? database.prepare("SELECT project_id,milestones_json FROM biz_work_item WHERE milestones_json<>'[]'").all() : [];
+    ? database.prepare("SELECT project_id,checkpoints_json FROM biz_work_item WHERE checkpoints_json<>'[]'").all() : [];
   const reports = database.prepare(`SELECT w.project_id,c.id,c.status,a.occurred_at FROM log_audit a
     JOIN (SELECT rowid,id,project_id,title,purpose,scope,owner,status,hold_reason,version,created_at FROM biz_work_item WHERE input_id IS NULL) w ON w.id=a.target_id JOIN run_diagnosis c ON c.id=json_extract(a.detail_json,'$.caseId')
     WHERE a.target_kind='work_item' AND a.action='work.observed' ORDER BY a.occurred_at DESC`).all();
@@ -115,7 +115,7 @@ export function readOverview(database: DatabaseSync) {
   return { signals, sources, delegations, goalAttention, workReviews, requirementClarifications, requirementDeliveries, removedAttentionIds, attentionSkills,
     workflowApprovals: pendingWorkflowApprovals(database,localProfile.mis), projects: projects.map(project => ({
     ...project, agents: agents.all(project.id), goals: goals.all(project.id),
-    milestones: checkpoints.filter(row=>row.project_id===project.id).flatMap(row=>JSON.parse(String(row.milestones_json))),
+    checkpoints: checkpoints.filter(row=>row.project_id===project.id).flatMap(row=>JSON.parse(String(row.checkpoints_json))),
     workReports: reports.filter(row=>row.project_id===project.id)
   })) };
 }

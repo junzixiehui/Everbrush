@@ -19,7 +19,7 @@ test('Codex 周会话以北京时间周一 00:00 换周', () => {
 test('真实 SQLite 文件迁移、重开和约束', () => {
   const directory = mkdtempSync(testRoot + '/verify-');
   let database = openDatabase(`${directory}/test.sqlite`);
-  assert.equal(database.prepare('SELECT max(version) AS version FROM sys_schema_migration').get().version,11);
+  assert.equal(database.prepare('SELECT max(version) AS version FROM sys_schema_migration').get().version,12);
   assert.equal(database.prepare(`SELECT employee_id FROM (SELECT o.id AS employee_id,j.value AS workflow_id FROM cfg_digital_employee o,json_each(o.workflow_ids) j WHERE 1) WHERE workflow_id='discover-work'`).get().employee_id, 'office');
   assert.deepEqual(database.prepare(`SELECT workflow_version_id,employee_id FROM (SELECT o.id AS employee_id,j.value AS workflow_version_id FROM cfg_digital_employee o,json_each(o.workflow_version_ids) j WHERE 1)
     WHERE workflow_version_id IN ('delivery-document-v1','meeting-review-v1','meeting-v2') ORDER BY workflow_version_id`).all()
@@ -76,7 +76,7 @@ test('真实 SQLite 文件迁移、重开和约束', () => {
   assert.equal(database.prepare("SELECT count(*) AS count FROM log_audit").get().count, 1);
   database.close();
   database = openDatabase(`${directory}/test.sqlite`);
-  assert.equal(database.prepare("SELECT max(version) AS version FROM sys_schema_migration").get().version,11);
+  assert.equal(database.prepare("SELECT max(version) AS version FROM sys_schema_migration").get().version,12);
   assert.equal(database.prepare(`SELECT payload_json FROM (SELECT id AS signal_id,json_extract(snapshot_json,'$.content.data') AS payload_json FROM run_signal WHERE external_event_id IS NOT NULL) WHERE signal_id=?`).get(receipt.signalId).payload_json, JSON.stringify(payload));
   database.close();
   rmSync(directory, { recursive: true });

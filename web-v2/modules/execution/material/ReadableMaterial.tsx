@@ -4,7 +4,7 @@ import { displayTime } from '../../../shared/utils/displayTime';
 type Fields = Record<string, unknown>;
 type StructuredContent = { value: Fields | unknown[]; introduction?: string };
 const fieldLabels: Record<string, string> = {
-  plan: '推进计划', observation: '观察记录', milestones: '里程碑', dependencies: '依赖关系', issues: '风险与问题',
+  plan: '推进计划', observation: '观察记录', checkpoints: '里程碑', dependencies: '依赖关系', issues: '风险与问题',
   actions: '协调行动', report: '分析报告', title: '名称', owner: '负责人', state: '满足情况', status: '状态',
   goalStatus: '目标状态', goalVersion: '目标版本', goalDeadline: '目标截止时间', executionStatus: '执行状态',
   objectStatus: '事项状态', executionError: '执行错误', reason: '依据', requirement: '要求', recommendation: '建议',
@@ -77,11 +77,11 @@ function StructuredValue({ value, field, depth }: { value: unknown; field: strin
   </li>)}{value.length > previewLimit && <li className="muted">其余 {value.length - previewLimit} 项可在原文查看。</li>}</ol>;
 }
 
-function MilestoneSnapshot({ data }: { data: Fields }) {
+function CheckpointSnapshot({ data }: { data: Fields }) {
   const observation = (data.observation as Fields).content as Fields;
   const plan = data.plan as Fields;
-  const milestones = Array.isArray(observation.milestones) ? observation.milestones.filter(isRecord) : [];
-  const names = new Map(milestones.map(item => [item.id, item.title]));
+  const checkpoints = Array.isArray(observation.checkpoints) ? observation.checkpoints.filter(isRecord) : [];
+  const names = new Map(checkpoints.map(item => [item.id, item.title]));
   const dependencies = Array.isArray(observation.dependencies) ? observation.dependencies.filter(isRecord).map(item => ({
     title: `${names.get(item.predecessor_id) ?? '前置里程碑'} → ${names.get(item.successor_id) ?? '后续里程碑'}`,
     condition: item.condition, satisfied: item.satisfied,
@@ -89,7 +89,7 @@ function MilestoneSnapshot({ data }: { data: Fields }) {
   return <><h3>{typeof plan.title === 'string' ? plan.title : '推进概况'}</h3>
     <FieldsView fields={{ goalStatus: observation.goalStatus, goalVersion: observation.goalVersion,
       ...(observation.goalDeadline != null ? { goalDeadline: observation.goalDeadline } : {}) }} depth={0} />
-    {[['milestones', milestones], ['dependencies', dependencies], ['issues', observation.issues], ['actions', observation.actions]].map(([key, value]) =>
+    {[['checkpoints', checkpoints], ['dependencies', dependencies], ['issues', observation.issues], ['actions', observation.actions]].map(([key, value]) =>
       typeof key === 'string' && Array.isArray(value) && <section className="readable-business-group" key={key}>
         <h3>{label(key)} <small>{value.length}</small></h3><StructuredValue value={value} field={key} depth={0} /></section>)}
   </>;
@@ -97,11 +97,11 @@ function MilestoneSnapshot({ data }: { data: Fields }) {
 
 export function ReadableMaterial({ data, original }: { data: StructuredContent; original: string }) {
   const { value, introduction } = data;
-  const hasMilestones = isRecord(value) && isRecord(value.plan) && isRecord(value.observation) && isRecord(value.observation.content)
-    && Array.isArray(value.observation.content.milestones);
+  const hasCheckpoints = isRecord(value) && isRecord(value.plan) && isRecord(value.observation) && isRecord(value.observation.content)
+    && Array.isArray(value.observation.content.checkpoints);
   return <div className="readable-material material-preview-body">
     {introduction && <section className="readable-business-group"><h3>执行说明</h3><p className="live-copy">{introduction}</p></section>}
-    {hasMilestones ? <MilestoneSnapshot data={value} /> : <StructuredValue value={value} field="" depth={0} />}
+    {hasCheckpoints ? <CheckpointSnapshot data={value} /> : <StructuredValue value={value} field="" depth={0} />}
     <details className="readable-original"><summary>查看原文</summary><pre className="live-copy">{original}</pre></details>
   </div>;
 }

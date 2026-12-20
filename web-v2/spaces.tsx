@@ -332,7 +332,7 @@ function Workspace({
       <section ref={main} className="project-main">
         <div className="row project-heading">
           <h1 className="grow">{p.name}</h1>
-          {(!!p.milestones?.length || !!p.workReports?.length) && (
+          {(!!p.checkpoints?.length || !!p.workReports?.length) && (
             <button className="link" onClick={() => open({ kind: 'actions', title: '里程碑', id: '' })}>
               里程碑
             </button>

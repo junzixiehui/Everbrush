@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { CodexClient } from '../outadaptor/runtime/codex-client.js';
 import { hashText, recordEvent } from '../observability/events.js';
 
-export type LocalSkill = { name: string; path: string; description: string; enabled: boolean; installation?: 'CatPaw';
+export type LocalSkill = { name: string; path: string; description: string; enabled: boolean; installation?: 'Claude' | 'Codex';
   scope?: 'user' | 'repo' | 'system' | 'admin' };
 const maxPreviewBytes = 256 * 1024;
 export async function discoverLocalSkills(cwds: string[]) {

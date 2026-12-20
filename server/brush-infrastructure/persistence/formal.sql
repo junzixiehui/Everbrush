@@ -176,8 +176,8 @@ CREATE TABLE biz_work_item(
  input_id TEXT UNIQUE REFERENCES run_execution_input(id), criteria_json TEXT CHECK(json_valid(criteria_json) OR criteria_json IS NULL),
  accepted_at INTEGER, revision INTEGER NOT NULL DEFAULT 1,
  project_id TEXT REFERENCES biz_project(id), purpose TEXT, scope TEXT, owner TEXT, hold_reason TEXT,
- version INTEGER NOT NULL DEFAULT 1 CHECK(version>0), criterion_ids TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(criterion_ids) AND json_type(criterion_ids)='array'), milestones_json TEXT NOT NULL DEFAULT '[]'
- CHECK(json_valid(milestones_json) AND json_type(milestones_json)='array'), ones_space_id INTEGER, ones_issue_id INTEGER, signal_links_json TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(signal_links_json) AND json_type(signal_links_json)='array'), UNIQUE(id,project_id),
+ version INTEGER NOT NULL DEFAULT 1 CHECK(version>0), criterion_ids TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(criterion_ids) AND json_type(criterion_ids)='array'), checkpoints_json TEXT NOT NULL DEFAULT '[]'
+ CHECK(json_valid(checkpoints_json) AND json_type(checkpoints_json)='array'), external_space_id INTEGER, external_issue_id INTEGER, signal_links_json TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(signal_links_json) AND json_type(signal_links_json)='array'), UNIQUE(id,project_id),
  CHECK((input_id IS NOT NULL AND criteria_json IS NOT NULL AND status IN ('planning','running','waiting','awaiting_acceptance','completed'))
  OR (input_id IS NULL AND project_id IS NOT NULL AND purpose IS NOT NULL AND scope IS NOT NULL AND owner IS NOT NULL
  AND status IN ('pending','active','awaiting_acceptance','completed','cancelled')))
@@ -642,4 +642,4 @@ CREATE UNIQUE INDEX work_criterion_revision ON biz_criterion(work_item_id, crite
 
 CREATE INDEX work_discovery_query ON biz_work_candidate(status,kind,project_id,updated_at);
 
-CREATE UNIQUE INDEX work_external_requirement ON biz_work_item(ones_space_id,ones_issue_id);
+CREATE UNIQUE INDEX work_external_requirement ON biz_work_item(external_space_id,external_issue_id);

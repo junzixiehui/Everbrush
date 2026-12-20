@@ -3,7 +3,7 @@ import { Icon } from '../../components/icons/Icon';
 import { useEffect, useState, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { api } from '../../infrastructure/http';
-import { scheduleDays, scheduleFrequencies, scheduleZones, upcomingSchedule, type ScheduleTime } from '../../../shared/schedule-times';
+import { scheduleDays, scheduleFrequencies, scheduleTimeLabels, upcomingSchedule, type ScheduleTime } from '../../../shared/schedule-times';
 
 export type Task = ScheduleTime & { id: string; title: string; description: string; enabled: number; nextAt: number; projectId: string; workflowId: string;
   projectName: string; workflowName: string; lastSignalId: string | null; lastError: string | null };
@@ -40,7 +40,7 @@ function TaskForm({ projects, workflows, task, onCancel, onSaved, busy, setBusy 
     setBusy(true);
     try {
       const result = await api<{ nextAt: number }>('/api/commands/scheduled-task-' + (task ? 'update' : 'create'), command({ ...Object.fromEntries(form), ...schedule, id }));
-      onSaved(id, task ? '已保存修改。' : '已启用 · 下次触发 ' + formatSlot(result.nextAt, schedule.timezone) + '（' + scheduleZones[schedule.timezone] + '）');
+      onSaved(id, task ? '已保存修改。' : '已启用 · 下次触发 ' + formatSlot(result.nextAt, schedule.timezone) + '（' + scheduleTimeLabels[schedule.timezone] + '）');
     } catch (failure) { setError(failure instanceof Error ? failure.message : '保存失败，请重试。'); }
     finally { setBusy(false); }
   }
@@ -64,7 +64,7 @@ function TaskForm({ projects, workflows, task, onCancel, onSaved, busy, setBusy 
           options={scheduleDays.map((label, index) => ({ value: String(index), label }))} />}
         <label>时间<input type="time" required value={schedule.localTime} onChange={event => setSchedule({ ...schedule, localTime: event.target.value })} /></label>
         <FieldSelect label="时区" value={schedule.timezone} onChange={value => setSchedule({ ...schedule, timezone: value as ScheduleTime['timezone'] })}
-          options={Object.entries(scheduleZones).map(([value, label]) => ({ value, label }))} />
+          options={Object.entries(scheduleTimeLabels).map(([value, label]) => ({ value, label }))} />
         <section className="schedule-preview" aria-label="接下来 3 次"><strong>接下来 3 次</strong>
           {upcoming.length ? <ol>{upcoming.map(timestamp => <li key={timestamp}><time dateTime={new Date(timestamp).toISOString()}>{formatSlot(timestamp, schedule.timezone)}</time></li>)}</ol>
             : <p>填写时间后显示预览。</p>}

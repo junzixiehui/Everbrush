@@ -21,7 +21,7 @@ export type SkillMapEntry = {
   domain: SkillDomain;
   stages: SkillStage[];
   authorSource: string;
-  installation?: 'CatPaw';
+  installation?: 'Claude' | 'Codex';
   installScopes?: SkillInstallScope[];
   toolboxId?: string;
   review?: CatalogCapability['review'];

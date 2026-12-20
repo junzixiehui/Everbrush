@@ -1,9 +1,9 @@
 export const scheduleFrequencies = { daily: '每天', weekdays: '工作日', weekly: '每周' } as const;
-export const scheduleZones = { 'Asia/Shanghai': '北京时间', UTC: '协调世界时' } as const;
+export const scheduleTimeLabels = { 'Asia/Shanghai': '北京时间', UTC: '协调世界时' } as const;
 export const scheduleDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 export type ScheduleTime = {
   frequency: keyof typeof scheduleFrequencies; localTime: string;
-  weekday: number | null; timezone: keyof typeof scheduleZones;
+  weekday: number | null; timezone: keyof typeof scheduleTimeLabels;
 };
 const hourMs = 60 * 60 * 1000;
 const dayMs = 24 * hourMs;

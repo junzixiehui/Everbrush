@@ -8,7 +8,8 @@ import { openDatabase } from '../../brush-infrastructure/persistence/database.js
 import { createUnifiedStorage } from '../../brush-infrastructure/persistence/sqlite/storage.ts';
 import { readStudio, createStudioEntry } from '../../brush-adaptor/api/studio.ts';
 import { caseArtifact, caseDeliveries } from '../../brush-adaptor/api/case-api.js';
-import { resolveSkillReferences, discoverLocalSkills } from '../../brush-engine/common/skill/index.ts';
+import { resolveSkillReferences } from '../../brush-engine/common/skill/index.ts';
+import { discoverSkillMapInstallations } from '../../brush-application/usecase/skill/skill-map-discovery.ts';
 import { saveDeliveryFile } from '../../brush-engine/common/artifact/index.ts';
 import { hashText } from '../../brush-infrastructure/observability/events.js';
 import { deleteConfiguration } from '../../brush-adaptor/api/config-delete.ts';
@@ -130,9 +131,15 @@ test('实际发现本地技能并读取精确文件，缺失引用不会静默�
   const source = new URL('../../brush-infrastructure/skills/discover-work/SKILL.md', import.meta.url);
   const path = join(directory, 'SKILL.md');
   copyFileSync(source, path);
-  const catalog = await discoverLocalSkills([workspace]);
+  const claudeRoot = join(workspace, '.claude', 'skills', 'discover-work');
+  mkdirSync(claudeRoot, { recursive: true });
+  const claudePath = join(claudeRoot, 'SKILL.md');
+  copyFileSync(source, claudePath);
+  const catalog = await discoverSkillMapInstallations([workspace]);
   const skill = catalog.skills.find(entry => entry.path === path && entry.enabled);
+  assert.equal(skill?.installation, 'Codex');
   assert.ok(skill);
+  assert.deepEqual(catalog.skills.filter(entry => entry.path === claudePath).map(entry => entry.installation), ['Claude']);
   const [loaded] = resolveSkillReferences([skill.path], catalog.skills);
   assert.equal(loaded.content, readFileSync(skill.path, 'utf8'));
   assert.equal(loaded.sha256, hashText(loaded.content));

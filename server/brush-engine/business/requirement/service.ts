@@ -33,7 +33,7 @@ function readProjects(database: DatabaseSync, legacy: DatabaseSync): Requirement
 function readWork(database: DatabaseSync, legacy: DatabaseSync): RequirementWork[] {
   const imported = database.prepare(`SELECT w.*,json_extract(i.snapshot_json,'$.handover') AS history
     FROM (SELECT id,input_id,title,criteria_json,status,revision,accepted_at,created_at FROM biz_work_item WHERE input_id IS NOT NULL) w JOIN run_execution_input i ON i.id=w.input_id
-    WHERE i.origin='connected' AND i.signal_id LIKE 'ones:%' AND json_type(i.snapshot_json,'$.handover')='object'`).all();
+    WHERE i.origin='connected' AND i.signal_id LIKE 'issue-tracker:%' AND json_type(i.snapshot_json,'$.handover')='object'`).all();
   const legacyWork = legacy.prepare(`SELECT w.id,w.project_id,w.title,w.status,w.version FROM (SELECT rowid,id,project_id,title,purpose,scope,owner,status,hold_reason,version,created_at FROM biz_work_item WHERE input_id IS NULL) w
     JOIN biz_project p ON p.id=w.project_id WHERE p.owner=? ORDER BY w.created_at DESC`).all(localProfile.mis);
   const v2Work = database.prepare(`SELECT w.id,w.input_id,w.title,w.status,w.revision,
@@ -76,13 +76,13 @@ function readAcceptance(database: DatabaseSync, id: string, version: number): Re
 function detail(database: DatabaseSync, requirement: Requirement, work: RequirementWork[], goals: GoalConfiguration[]): RequirementDetail {
   const workById = new Map(work.map(item => [item.id, item]));
   const source = database.prepare(`SELECT snapshot_json FROM (SELECT space_id,issue_id,requirement_id,source_json AS snapshot_json FROM biz_requirement WHERE space_id IS NOT NULL) WHERE requirement_id=?`).get(requirement.id);
-  const ones = source ? JSON.parse(String(source.snapshot_json)) : undefined;
+  const issueTracker = source ? JSON.parse(String(source.snapshot_json)) : undefined;
   const lifecycle = database.prepare(`SELECT disposition FROM (SELECT requirement_id,source_key,disposition,recorded_at FROM biz_requirement WHERE disposition IS NOT NULL) WHERE requirement_id=?`).get(requirement.id);
   return { ...requirement, goals: goals.filter(goal => goal.subjectId === requirement.id),
-    archived: lifecycle?.disposition === 'archived' || isHistoricalRequirement(ones) || !!ones && requirementDisposition(ones.state) === 'archived',
+    archived: lifecycle?.disposition === 'archived' || isHistoricalRequirement(issueTracker) || !!issueTracker && requirementDisposition(issueTracker.state) === 'archived',
     work: requirement.workIds.flatMap(id => workById.get(id) ?? []),
     acceptance: readAcceptance(database, requirement.id, requirement.version),
-    ...(source && { ones: JSON.parse(String(source.snapshot_json)) }) };
+    ...(source && { issueTracker: JSON.parse(String(source.snapshot_json)) }) };
 }
 
 function saveRequirement(command: Record<string, unknown>, previous: Requirement | undefined,
@@ -123,9 +123,9 @@ export function requirementService(storage: V2Storage, legacy: DatabaseSync) {
       const goals = readGoals(database);
       return { projects: readProjects(database, legacy), work,
         requirements: readRequirements(database).map(requirement => detail(database, requirement, work, goals))
-          .filter(requirement => (!requirement.ones || requirementDisposition(requirement.ones.state) !== 'deleted') &&
+          .filter(requirement => (!requirement.issueTracker || requirementDisposition(requirement.issueTracker.state) !== 'deleted') &&
             (view === 'all' || Boolean(requirement.archived) === (view === 'archived')))
-          .sort((left, right) => (right.ones?.updatedAt ?? 0) - (left.ones?.updatedAt ?? 0) || left.id.localeCompare(right.id)) };
+          .sort((left, right) => (right.issueTracker?.updatedAt ?? 0) - (left.issueTracker?.updatedAt ?? 0) || left.id.localeCompare(right.id)) };
     }),
     command: (value: unknown) => storage.withDatabase(database => {
       archiveHistoricalRequirements(database);

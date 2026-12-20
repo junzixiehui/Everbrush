@@ -13,7 +13,7 @@ export interface WorkSignal {
 }
 export interface WorkspaceProject {
   workReports?: { id: string; status: string; occurred_at: number }[];
-  milestones?: { id: string; title: string; requirement: string; workId?: string; goalId?: string;
+  checkpoints?: { id: string; title: string; requirement: string; workId?: string; goalId?: string;
     owner?: string; requiredBy?: number; dependencies: { predecessorId: string; condition: string }[] }[];
   id: string; name: string; purpose: string; owner: string; path: string | null;
   agents: { id: string; role: string; revision: number }[];

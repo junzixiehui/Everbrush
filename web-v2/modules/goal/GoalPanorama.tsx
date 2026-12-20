@@ -266,17 +266,21 @@ function Overview({id,detail,run,busy,error}:Props) {
   const stalled=graph?.status==='replan' && stages.find(n=>n.status==='active');
   const current=stalled || graph?.nodes.find(n=>n.id===graph.currentNodeIds[0]);
   const detailClose = useRef<HTMLButtonElement>(null);
-  return <Dialog.Content className="gp-dialog" aria-describedby={undefined} onEscapeKeyDown={event => {
-    // The inner dialog can already have focus before Radix hands off its Escape listener.
-    const nested = event.target instanceof Element && event.target.closest('.panorama-drawer');
-    if (nested) {
+  useEffect(() => {
+    // Close the innermost panel before the dialog handles Escape.
+    function closePanel(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const drawer = event.target instanceof Element && event.target.closest('.panorama-drawer');
+      const button = drawer ? drawer.querySelector<HTMLButtonElement>('header button') : detailClose.current;
+      if (!button) return;
       event.preventDefault();
-      nested.querySelector<HTMLButtonElement>('header button')?.click();
-    } else if (detailClose.current) {
-      event.preventDefault();
-      detailClose.current.click();
+      event.stopPropagation();
+      button.click();
     }
-  }}>
+    window.addEventListener('keydown', closePanel, true);
+    return () => window.removeEventListener('keydown', closePanel, true);
+  }, []);
+  return <Dialog.Content className="gp-dialog" aria-describedby={undefined}>
     <header><div><Dialog.Title>推进全景</Dialog.Title><p>{graph?.nodes[0]?.title}</p></div>
       {graph && <span>{graph.status==='review' && graph.planId?'待整体验收':label(graph.status)}</span>}
       <Dialog.Close title="关闭推进全景" aria-label="关闭推进全景"><Icon name="close"/></Dialog.Close>

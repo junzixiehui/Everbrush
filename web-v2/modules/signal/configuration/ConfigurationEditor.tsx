@@ -16,7 +16,7 @@ export function ConfigurationEditor({ selection, configuration, controller, clos
   return <Dialog.Root open onOpenChange={open => { if (!open && !locked) close(); }}>
     <Dialog.Portal><Dialog.Overlay className="evidence-overlay" /><Dialog.Content className="command-dialog ingestion-dialog" aria-describedby="ingestion-form-description"
       onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }}
-      onEscapeKeyDown={event => { if (locked) event.preventDefault(); }} onPointerDownOutside={event => { if (locked) event.preventDefault(); }}>
+      onPointerDownOutside={event => { if (locked) event.preventDefault(); }}>
       <div className="ingestion-dialog-header"><div><Dialog.Title>{record ? '编辑' : '新建'}{kind === 'sources' ? '信号源' : '订阅规则'}</Dialog.Title>
         <Dialog.Description id="ingestion-form-description">{record ? `基于修订 ${record.revision} 编辑，保存后保留历史。` : '填写配置后保存为草稿。'}</Dialog.Description></div>
         <button type="button" className="quiet" disabled={locked} onClick={close}>取消</button></div>

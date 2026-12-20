@@ -57,7 +57,7 @@ export function contractReview(history: Handover): Finding | undefined {
 export function inspectContracts(storage: V2Storage) {
   return storage.withDatabase(db => {
     const rows = db.prepare(`SELECT json_extract(snapshot_json,'$.handover') AS history FROM run_execution_input
-      WHERE origin='connected' AND signal_id LIKE 'ones:%' AND json_type(snapshot_json,'$.handover.steps')='array'`).all();
+      WHERE origin='connected' AND signal_id LIKE 'issue-tracker:%' AND json_type(snapshot_json,'$.handover.steps')='array'`).all();
     return rows.flatMap(row => {
       const finding = contractReview(JSON.parse(String(row.history)));
       return finding ? [observe(db,finding)] : [];

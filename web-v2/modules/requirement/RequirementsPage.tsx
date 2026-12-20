@@ -120,9 +120,9 @@ function RequirementSummary({ requirement, directory, locked, save, edit, resour
   return <>
     <header className="requirement-detail-heading">
       <div><h2>{requirement.title}</h2><p>{projectName(requirement.projectId)}
-        {requirement.ones && <small className="requirement-sync-time">最近同步 {new Date(requirement.ones.lastReadAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}</small>}
-        {requirement.ones && <><span className="requirement-personal-schedule">{requirement.ones.state}</span>
-          <small>个人排期 · {hasPersonalRequirementSchedule(requirement.ones) ? '已排期' : '未排期'}</small></>}</p></div>
+        {requirement.issueTracker && <small className="requirement-sync-time">最近同步 {new Date(requirement.issueTracker.lastReadAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}</small>}
+        {requirement.issueTracker && <><span className="requirement-personal-schedule">{requirement.issueTracker.state}</span>
+          <small>个人排期 · {hasPersonalRequirementSchedule(requirement.issueTracker) ? '已排期' : '未排期'}</small></>}</p></div>
       <Menu.Root><Menu.Trigger className="requirement-more" disabled={locked} title="更多需求操作" aria-label="更多需求操作">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
       </Menu.Trigger><Menu.Portal><Menu.Content className="field-select-menu" align="end">
@@ -193,9 +193,9 @@ export function RequirementsPage() {
   const requirement = directory?.requirements.find(item => item.id === id);
   const visibleItems=useMemo(()=>{
     if(!directory)return [];
-    const released = (item: RequirementDetail) => ['已上线','已投产'].includes(item.ones?.state ?? '');
+    const released = (item: RequirementDetail) => ['已上线','已投产'].includes(item.issueTracker?.state ?? '');
     const recent = directory.requirements.filter(released)
-      .sort((a,b)=>(b.ones?.updatedAt ?? 0)-(a.ones?.updatedAt ?? 0));
+      .sort((a,b)=>(b.issueTracker?.updatedAt ?? 0)-(a.issueTracker?.updatedAt ?? 0));
     const regular = directory.requirements.filter(item=>!released(item) && !!item.archived===(view==='archived'));
     return [...regular,...(view==='active'?recent.slice(0,5):recent)];
   },[directory,view]);
@@ -255,7 +255,7 @@ export function RequirementsPage() {
     }
   }
 
-  const matching = visibleItems.filter(item=>[item.title,item.ones?.state,...Object.values(item.ones?.people??{}),directory?.projects.find(project=>project.id===item.projectId)?.name].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const matching = visibleItems.filter(item=>[item.title,item.issueTracker?.state,...Object.values(item.issueTracker?.people??{}),directory?.projects.find(project=>project.id===item.projectId)?.name].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   return <div className="goal-workspace requirements-layout" data-wide={wide||!!editing}><aside className="goal-rail">
   <header className="goal-header"><h1>{view === 'archived' ? '已归档需求' : '需求'}</h1>
     {view === 'active' && <button className="ui-icon-action" title="新建需求" aria-label="新建需求" disabled={locked || !directory} onClick={() => { document.body.classList.add('mobile-goal');setEditing('create'); setError(''); }}><Icon name="plus" /></button>}
@@ -270,11 +270,11 @@ export function RequirementsPage() {
         if (locked) event.preventDefault();
         else { setEditing(undefined); setError('');setNotice('');document.body.classList.add('mobile-goal'); }
       }}>
-      <div><strong>{item.title}</strong><small><i data-state={item.ones?.state}/>{item.ones?.state ?? (status(item)||'新建')}</small>
+      <div><strong>{item.title}</strong><small><i data-state={item.issueTracker?.state}/>{item.issueTracker?.state ?? (status(item)||'新建')}</small>
         <div className="requirement-owners">
-          {item.ones?.people?.product && <span>产品 {item.ones.people.product}</span>}
-          {item.ones?.people?.technical && <span>技术 {item.ones.people.technical}</span>}
-          {item.ones?.people?.frontend && <span>前端 {item.ones.people.frontend}</span>}
+          {item.issueTracker?.people?.product && <span>产品 {item.issueTracker.people.product}</span>}
+          {item.issueTracker?.people?.technical && <span>技术 {item.issueTracker.people.technical}</span>}
+          {item.issueTracker?.people?.frontend && <span>前端 {item.issueTracker.people.frontend}</span>}
         </div>
       </div>
     </Link>)}

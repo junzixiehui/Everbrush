@@ -1,19 +1,19 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { Requirement, RequirementOnesSource } from '../../../../../shared/requirements';
+import type { Requirement, RequirementExternalSource } from '../../../../../shared/requirements';
 
 export function requirementHistory(db: DatabaseSync, id: string) {
   const events: { at: number | null; actor: string; title: string }[] = [];
   const source = db.prepare('SELECT source_json, disposition, recorded_at FROM biz_requirement WHERE requirement_id=?').get(id);
   if (!source) return events;
   if (source.source_json) {
-    const current: RequirementOnesSource = JSON.parse(String(source.source_json));
+    const current: RequirementExternalSource = JSON.parse(String(source.source_json));
     const observations = db.prepare(`SELECT created_at, json_extract(snapshot_json,'$.snapshot_json') AS body
-      FROM sys_object_version WHERE object_type='ones_observation'
+      FROM sys_object_version WHERE object_type='issue_observation'
       AND json_extract(snapshot_json,'$.space_id')=? AND json_extract(snapshot_json,'$.issue_id')=? ORDER BY version`)
       .all(current.spaceId, current.issueId);
-    let previous: RequirementOnesSource | undefined;
+    let previous: RequirementExternalSource | undefined;
     for (const row of [...observations, { created_at: current.lastReadAt, body: source.source_json }]) {
-      const next: RequirementOnesSource = JSON.parse(String(row.body));
+      const next: RequirementExternalSource = JSON.parse(String(row.body));
       const changes = [];
       if (!previous) changes.push('首次记录状态 · ' + next.state);
       else {

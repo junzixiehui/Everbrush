@@ -5,7 +5,7 @@ export function attentionWorkContext(db: DatabaseSync, workId: string | null, ru
   const work = db.prepare(`SELECT p.name AS projectName,
     (SELECT e.name FROM biz_assignment a JOIN cfg_digital_employee e ON e.id=a.employee_id
       WHERE a.work_item_id=w.id ORDER BY a.ended_at IS NULL DESC,a.assigned_at DESC LIMIT 1) AS employeeName,
-    w.scope, w.ones_issue_id
+    w.scope, w.external_issue_id
     FROM biz_work_item w LEFT JOIN biz_project p ON p.id=w.project_id WHERE w.id=?`).get(workId);
   const skills = db.prepare(`SELECT s.name FROM run_attempt a
     LEFT JOIN run_workflow_step step ON step.id=a.step_id
@@ -23,7 +23,7 @@ export function attentionWorkContext(db: DatabaseSync, workId: string | null, ru
     projectName: work?.projectName as string | null | undefined,
     employeeName: work?.employeeName as string | null | undefined,
     goal: work?.scope === 'goal-execution',
-    requirement: work?.ones_issue_id != null,
+    requirement: work?.external_issue_id != null,
     skills,
   };
 }

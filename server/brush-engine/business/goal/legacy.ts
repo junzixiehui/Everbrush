@@ -187,14 +187,14 @@ function updateGoalContext(database: DatabaseSync, id: string, action: string, i
   }
   const valid = {
     project: () => Boolean(database.prepare("SELECT 1 FROM biz_project WHERE id=?").get(reference)),
-    ones: () => /^\d+\/\d+$/.test(reference),
+    issueTracker: () => /^\d+\/\d+$/.test(reference),
     group: () => /^\d+$/.test(reference),
     branch: () => /^[^\s#]+#[^\s#]+$/.test(reference),
     document: () => /^https?:\/\/\S+$/i.test(reference) && URL.canParse(reference),
   };
   if (!valid[kind as keyof typeof valid]()) throw new GoalError('来源内容不符合所选类型的格式。');
   const label = optionalText(input, 'label', 120);
-  if (['ones', 'group', 'document'].includes(kind) && !label) throw new GoalError('请填写来源名称。');
+  if (['issueTracker', 'group', 'document'].includes(kind) && !label) throw new GoalError('请填写来源名称。');
   if (database.prepare(`SELECT 1 FROM (SELECT o.id AS goal_id,json_extract(j.value,'$.kind') AS kind,json_extract(j.value,'$.reference') AS reference,json_extract(j.value,'$.label') AS label FROM biz_goal o,json_each(o.contexts_json) j WHERE 1 AND json_extract(j.value,'$._type')='reference') WHERE goal_id=? AND kind=? AND reference=?`).get(id,kind,reference)) {
     database.prepare(`UPDATE biz_goal SET contexts_json=json_set(contexts_json,'$['||(SELECT key FROM json_each(contexts_json)
       WHERE json_extract(value,'$._type')='reference' AND json_extract(value,'$.kind')=? AND json_extract(value,'$.reference')=? LIMIT 1)||'].label',?) WHERE id=?`)

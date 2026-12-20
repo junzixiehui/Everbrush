@@ -43,7 +43,7 @@ async function request<T>(url: string, body?: object): Promise<T> {
   return result;
 }
 export function RequirementTimeline({ requirement }: { requirement: RequirementDetail }) {
-  const source = requirement.ones;
+  const source = requirement.issueTracker;
   if (!source) return null;
   const state = source.state;
   const current = /上线|投产|发布/.test(state) ? 5 : /测试|提测|验收/.test(state) ? 4 : /开发|实现/.test(state) ? 3
@@ -122,8 +122,8 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
     } catch (error) { setError((error as Error).message); }
     finally { setBusy(false); }
   }
-  const state = requirement.ones?.state ?? '';
-  const testDue = !!requirement.ones?.schedule?.test && requirement.ones.schedule.test < Date.now() + 86400000 && /开发|实现/.test(state);
+  const state = requirement.issueTracker?.state ?? '';
+  const testDue = !!requirement.issueTracker?.schedule?.test && requirement.issueTracker.schedule.test < Date.now() + 86400000 && /开发|实现/.test(state);
   const selectedDoc = workspace.documents.find(item => item.id === selected);
   const latest=workspace.turns.at(-1);
   useEffect(()=>{if(plan&&latest?.id!==plan.id)setPlan(undefined)},[latest?.id,plan]);
@@ -199,7 +199,7 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
           <label>正文<textarea name="content" rows={5} maxLength={100000} /></label>
           <button className="button">保存</button><button type="button" onClick={()=>{setAdding(false);setDocError('')}}>取消</button>
         </fieldset></form>}
-        {requirement.ones?.documents?.map(item => <a key={item.url} className="requirement-document" href={item.url} target="_blank" rel="noreferrer">
+        {requirement.issueTracker?.documents?.map(item => <a key={item.url} className="requirement-document" href={item.url} target="_blank" rel="noreferrer">
           <small>{item.kind} · 需求管理平台 ↗</small><span>{item.title}</span>
           {(item.creator || item.updater) && <small>创建 {item.creator || '待核对'} · 更新 {item.updater || '待核对'}</small>}</a>)}
         {workspace.documents.map(item => <div key={item.id}><button className="requirement-document" aria-expanded={selected===item.id} onClick={() => {setSelected(selected===item.id?undefined:item.id);setDocError('')}}>
@@ -209,7 +209,7 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
           <MarkdownContent>{item.content}</MarkdownContent>
         </section>}
         </div>)}
-      </div> : tab === 'groups' ? <div role="tabpanel">{requirement.ones?.groups?.map(group => <div className="requirement-document" key={group.id}><span>{group.name}</span><small>群 ID {group.id}</small></div>)}{!requirement.ones?.groups?.length && <p className="copy">未关联群聊，提测通知将跳过。</p>}</div> : <div role="tabpanel">
+      </div> : tab === 'groups' ? <div role="tabpanel">{requirement.issueTracker?.groups?.map(group => <div className="requirement-document" key={group.id}><span>{group.name}</span><small>群 ID {group.id}</small></div>)}{!requirement.issueTracker?.groups?.length && <p className="copy">未关联群聊，提测通知将跳过。</p>}</div> : <div role="tabpanel">
         {requirement.work.map(item => <section key={item.id}>
           <Link className="requirement-document" to={item.href}><strong>{item.title}</strong><small>{projectName(item.projectId)} · {executionLabels[item.status]??item.status}{item.handover && ' · 查看执行全景 →'}</small></Link>
           {item.handover?.steps.map(step => <Link className="requirement-document" key={step.key} to={item.href + '&step=' + step.key}>

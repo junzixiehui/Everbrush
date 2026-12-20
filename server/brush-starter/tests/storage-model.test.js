@@ -53,13 +53,13 @@ test('推进计划直接由工作项、决策和审计承载，重复打开不�
       INSERT INTO biz_goal(id,title,owner,version,status) VALUES('g3','目标','user',1,'active');
       INSERT INTO biz_work_item(id,project_id,title,purpose,scope,owner,status,created_at)
         VALUES('w3','p3','工作','验证','project-coordination','user','active',1);
-      UPDATE biz_work_item SET milestones_json='[{"id":"a"},{"id":"b","dependencies":[{"predecessorId":"a"}]}]' WHERE id='w3';
+      UPDATE biz_work_item SET checkpoints_json='[{"id":"a"},{"id":"b","dependencies":[{"predecessorId":"a"}]}]' WHERE id='w3';
       INSERT INTO log_audit(actor,action,target_kind,target_id,detail_json,occurred_at) VALUES ('user','work.observed','work','w3','{}',1);
       INSERT INTO biz_decision(id,work_item_id,kind,request_json,status) VALUES('d','w3','input','{"evidence":{"title":"核对"}}','pending');`);
     createUnifiedStorage(db);
     createUnifiedStorage(db);
-    const milestones=JSON.parse(db.prepare("SELECT milestones_json FROM biz_work_item WHERE id='w3'").get().milestones_json);
-    assert.equal(milestones.find(item=>item.id==='b').dependencies[0].predecessorId,'a');
+    const checkpoints=JSON.parse(db.prepare("SELECT checkpoints_json FROM biz_work_item WHERE id='w3'").get().checkpoints_json);
+    assert.equal(checkpoints.find(item=>item.id==='b').dependencies[0].predecessorId,'a');
     assert.equal(db.prepare("SELECT count(*) n FROM log_audit WHERE target_id='w3' AND action='work.observed'").get().n,1);
     assert.equal(db.prepare("SELECT json_extract(request_json,'$.evidence.title') title FROM biz_decision WHERE id='d' AND status='pending'").get().title,'核对');
     assert.deepEqual(db.prepare("SELECT name FROM sqlite_schema WHERE name IN ('biz_coordination_plan','biz_milestone','biz_dependency','log_coordination_observation','biz_coordination_issue','run_coordination_report')").all(),[]);

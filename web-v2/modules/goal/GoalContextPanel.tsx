@@ -9,14 +9,14 @@ import { goalContextKinds, type GoalContextKind, type GoalContextReference } fro
 import type { GoalIndex, RunCommand } from './types';
 
 const referenceHints = {
-  ones: '空间编号/工作项编号', group: '群聊 ID', branch: '仓库#分支名', document: '文档 URL',
+  issueTracker: '空间编号/工作项编号', group: '群聊 ID', branch: '仓库#分支名', document: '文档 URL',
 };
 
 function Reference({ item }: { item: GoalContextReference }) {
   if (item.kind === 'project' && item.project_name) {
     return <Link to={'/spaces?' + new URLSearchParams({ project: item.reference })}>{item.project_name}</Link>;
   }
-  if (item.kind === 'ones') {
+  if (item.kind === 'issueTracker') {
     return <span>{item.label ?? '需求管理平台'} · {item.reference}</span>;
   }
   if (item.kind === 'document') return <a target="_blank" rel="noreferrer" href={item.reference}>{item.label ?? '查看关联文档'}</a>;
@@ -75,7 +75,7 @@ export function GoalContextPanel({ references, projects, run, busy, editable, go
         {kind === 'project' ? <FieldSelect label="项目" name="reference" required placeholder="选择项目"
           options={projects.map(project => ({ value: project.id, label: project.name }))} />
           : <label>{referenceHints[kind]}<input key={kind} name="reference" required maxLength={1000} /></label>}
-        {(kind === 'group' || kind === 'document' || kind === 'ones') &&
+        {(kind === 'group' || kind === 'document' || kind === 'issueTracker') &&
           <label>{kind === 'group' ? '群聊名称' : kind === 'document' ? '文档标题' : '需求标题'}
             <input key={`${kind}-label`} name="label" required maxLength={120} />
           </label>}

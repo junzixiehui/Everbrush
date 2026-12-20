@@ -3,7 +3,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import * as Dialog from '@radix-ui/react-dialog';
 import type { WorkspaceOverview } from '../../../shared/overview';
-import { scheduleDays, scheduleFrequencies, scheduleZones } from '../../../shared/schedule-times';
+import { scheduleDays, scheduleFrequencies, scheduleTimeLabels } from '../../../shared/schedule-times';
 import { ScheduledTaskActions, deleteScheduledTask, formatSlot, pauseScheduledTask, readScheduledTasks, type Inventory, type Task } from '../../modules/automation';
 import { AutomationRuns } from './AutomationRuns';
 import './automation.css';
@@ -100,7 +100,7 @@ export function AutomationPage(){
       <dl className="automation-properties">
         <div><dt>项目</dt><dd>{selected.projectName}</dd></div>
         <div><dt>工作流</dt><dd>{selected.workflowName}</dd></div>
-        <div><dt>运行时间</dt><dd>{cadence(selected)} · {scheduleZones[selected.timezone]}</dd></div>
+        <div><dt>运行时间</dt><dd>{cadence(selected)} · {scheduleTimeLabels[selected.timezone]}</dd></div>
         <div><dt>下次触发</dt><dd>{selected.enabled?formatSlot(selected.nextAt,selected.timezone):'已暂停'}</dd></div>
       </dl>
     </>}</aside>

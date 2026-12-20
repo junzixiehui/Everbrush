@@ -3,7 +3,7 @@ import { operations } from '../../../persistence/operation';
 import { requirementCreatedCutoff } from '../../../../brush-domain/requirement/service/history';
 
 export function removeRequirement(database: DatabaseSync, id: string) {
-  database.prepare(`DELETE FROM sys_object_version WHERE object_type='ones_observation'
+  database.prepare(`DELETE FROM sys_object_version WHERE object_type='issue_observation'
     AND (json_extract(snapshot_json,'$.space_id'),json_extract(snapshot_json,'$.issue_id')) IN
     (SELECT space_id,issue_id FROM biz_requirement WHERE requirement_id=?)`).run(id);
   database.prepare("DELETE FROM run_conversation_turn WHERE channel='requirement' AND requirement_id=?").run(id);

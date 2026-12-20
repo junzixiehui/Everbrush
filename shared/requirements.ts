@@ -65,10 +65,10 @@ export interface RequirementDetail extends Requirement {
   goals: RequirementGoal[];
   work: RequirementWork[];
   acceptance: RequirementAcceptance | null;
-  ones?: RequirementOnesSource;
+  issueTracker?: RequirementExternalSource;
 }
 
-export interface RequirementOnesSource {
+export interface RequirementExternalSource {
   spaceId: number;
   issueId: number;
   title: string;
@@ -91,7 +91,7 @@ export function requirementDisposition(state: string) {
   return 'active';
 }
 
-export function hasPersonalRequirementSchedule(source?: RequirementOnesSource) {
+export function hasPersonalRequirementSchedule(source?: RequirementExternalSource) {
   if (source?.schedule?.state !== 'SCHEDULED') return false;
   const personal = source.schedule.items?.filter(item => item.assignedMis === 'local-user' && item.start && item.end && Number(item.effort) > 0) ?? [];
   return [/评审/, /方案|设计/, /开发/, /联调/, /ST.*验收|验收/i, /发布|上线/]
