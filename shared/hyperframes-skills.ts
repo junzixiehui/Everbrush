@@ -1,0 +1,25 @@
+export const hyperframesSource = 'https://github.com/heygen-com/hyperframes';
+
+export const hyperframesSkills = [
+  ['hyperframes-animation', 'HyperFrames 动效设计', '编排镜头动效和转场', '统一多段镜头的动作节奏'],
+  ['hyperframes-audio', 'HyperFrames 音频编排', '安排旁白、配乐和音效', '对齐音轨与画面时间'],
+  ['hyperframes-cli', 'HyperFrames 命令行', '初始化、检查和渲染视频工程', '统一命令行制作与导出步骤'],
+  ['hyperframes-core', 'HyperFrames 合成结构', '定义 HTML 合成结构与时间属性', '让视频引擎按预期识别轨道与片段'],
+  ['hyperframes-creative', 'HyperFrames 创意设计', '确定叙事、色彩、字体与版式', '在制作前统一视觉方向'],
+  ['hyperframes-keyframes', 'HyperFrames 关键帧', '为位置、透明度等属性指定关键帧', '控制多段状态变化的准确时点'],
+  ['hyperframes-media', 'HyperFrames 素材预处理', '转写音视频、准备旁白或处理素材背景', '让原素材可以进入合成和字幕环节'],
+  ['hyperframes-registry', 'HyperFrames 组件目录', '查找并接入现成视觉组件', '减少重复编写已有动效'],
+  ['hyperframes-studio', 'HyperFrames Studio 预览', '预览画面与检查时间线', '在最终导出前发现问题'],
+  ['website-to-hyperframes', '网页转 HyperFrames', '将网页内容编排为视频场景', '减少网站展示视频的手工截图与拼接'],
+  ['remotion-to-hyperframes', 'Remotion 转 HyperFrames', '移植现有 React 视频合成', '迁移时重建素材关系和时间线'],
+  ['gsap', 'GSAP 视频动效', '以 GSAP 时间线编排元素动画', '控制复杂镜头中多个元素的节奏'],
+  ['css-animations', 'CSS 视频动效', '在视频合成中使用 CSS 动画', '复用淡入、位移等动画'],
+  ['tailwind', 'Tailwind 视频样式', '用 Tailwind 编排视频画面', '减少重复编写布局和文字样式'],
+  ['animejs', 'Anime.js 视频动效', '将 Anime.js 动画接入视频时间线', '复用已有的 Anime.js 动效'],
+  ['three', 'Three.js 视频场景', '把 Three.js 场景接入视频渲染', '让 3D 镜头可逐帧复现'],
+  ['lottie', 'Lottie 动画接入', '在视频中嵌入 Lottie 动画', '让矢量动画按镜头时间播放'],
+  ['waapi', '浏览器原生动画接入', '在场景中使用 Web Animations API', '把浏览器动画同步到视频时间线'],
+  ['typegpu', 'WebGPU 视频场景', '把 TypeGPU 或 WebGPU 场景接入视频', '让 GPU 图形进入视频合成'],
+  ['media-use', '视频媒体素材选配', '选配音乐、音效、图像、旁白等素材', '减少逐项搜集和处理媒体素材的工作'],
+  ['contribute-catalog', 'HyperFrames 组件制作', '封装字幕、转场或其他目录组件', '让多个视频项目复用同一效果'],
+] as const;

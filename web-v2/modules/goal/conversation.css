@@ -1,0 +1,87 @@
+.goal-chat-shade { position:fixed; inset:0; background:#12132460; z-index:500 }
+.goal-chat {
+  position:fixed; inset:0; margin:auto; z-index:501;
+  width:min(720px,96vw); height:min(800px,94dvh);
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  border-radius:16px; background:#fff; box-shadow:0 18px 64px #17152b33;
+  font-size:14px; line-height:1.65; overflow:hidden; overflow-wrap:anywhere;
+  --chat-accent:#6746b4; --chat-soft:#f4f2fb;
+}
+html[data-theme=dark] .goal-chat { background:#1d1a22; --chat-accent:#c4adff; --chat-soft:#30283f }
+.goal-chat header,.goal-chat-bar { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.goal-chat header { padding:18px 24px; border-bottom:1px solid var(--edge) }
+.goal-chat h2 { font-size:18px; margin:0 }
+.goal-chat header p,.goal-chat small { color:var(--muted); font-size:13px; margin:2px 0 }
+.goal-chat-log { overflow:auto; padding:20px 26px; overscroll-behavior:contain }
+.goal-chat-log article { margin:0 0 20px }
+.goal-chat-log article[data-mine=true] { width:fit-content; max-width:88%; margin-left:auto; padding:10px 16px; background:var(--chat-soft); border-radius:12px }
+.goal-chat-log p,.goal-chat pre { white-space:pre-wrap; margin:6px 0 }
+.goal-chat-log summary { cursor:pointer; padding:6px 0; font-weight:500 }
+.goal-chat a { display:inline-block; margin:4px 0; color:var(--chat-accent); text-decoration:underline; text-underline-offset:3px }
+.goal-chat footer { padding:10px 24px 18px; border-top:1px solid var(--edge); max-height:43dvh; overflow:auto }
+.goal-chat form { border:1px solid var(--edge); border-radius:10px; padding:8px; margin:6px 0 12px }
+.goal-chat form:focus-within { border-color:var(--chat-accent) }
+.goal-chat textarea,.goal-chat select { width:100%; max-width:100%; font:inherit; color:inherit; background:transparent; border:0; padding:4px; resize:none }
+.goal-chat textarea:focus { outline:none }
+.goal-theme .goal-chat button { display:inline-flex; justify-content:center; align-items:center; max-width:70%; background:transparent; color:inherit; border:0; padding:7px 10px; min-height:34px }
+.goal-theme .goal-chat button:hover { background:var(--chat-soft) }
+.goal-theme .goal-chat button:disabled { opacity:.45; cursor:not-allowed }
+.goal-theme .goal-chat button.goal-advance { background:#6746b4; color:white; padding-inline:18px }
+.goal-chat [role=alert] { color:#ba4141 }
+.goal-chat.goal-assessment {grid-template-rows:auto auto minmax(0,1fr) auto}
+.goal-steps {list-style:none;display:grid;grid-template-columns:repeat(4,1fr);padding:0 4%;margin:0;background:var(--chat-soft)}
+.goal-steps li {text-align:center;padding:12px 0;color:var(--muted);border-bottom:2px solid transparent;font-size:clamp(12px,3.3vw,14px)}
+.goal-steps span {display:block;font-size:12px}
+.goal-steps [aria-current] {border-color:currentColor;color:var(--chat-accent)}
+.goal-assessment fieldset { border:0; padding:0; min-width:0; margin:24px 0 }
+.goal-assessment legend {font-size:16px}
+.goal-assessment .goal-chat-log label {border:1px solid var(--edge);margin:6px 0;padding:10px 12px}
+.goal-assessment label:has(:checked),.goal-assessment label:focus-within {border-color:var(--chat-accent)}
+.goal-assessment fieldset summary {color:var(--chat-accent);font-size:13px}
+.goal-assessment .goal-chat-log section {margin-block:20px}
+.goal-assessment:has(.stage-work) {width:min(820px,96vw);height:min(940px,95dvh);font-size:16px}
+.goal-assessment:has(.stage-work) :is(header p,footer small,.stage-count,.stage-work small) {font-size:16px;color:inherit}
+.goal-assessment .stage-work :is(.work-info summary,div span,em) {font-size:14px}
+.goal-assessment .goal-chat-log .stage-work {border-top:1px solid var(--edge);padding-top:16px;margin:14px 0}
+.stage-work > div {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px}
+.stage-work > div span {color:var(--muted);font-size:12px}
+.stage-work span[data-human=true] {background:var(--chat-soft);color:var(--chat-accent);padding:2px 9px;border-radius:6px;font-weight:600}
+.stage-work ul {margin:8px 0;padding:8px 12px;list-style:none;background:var(--chat-soft);border-radius:8px}
+.stage-work .work-info summary {font-size:13px;color:var(--muted)}
+.stage-questions > summary {color:var(--chat-accent)}
+.goal-assessment .goal-chat-log .stage-work {padding-top:12px;margin:10px 0}
+.stage-work .work-info {margin-top:4px}
+.stage-work .stage-questions textarea {margin-top:10px;background:var(--project-surface)}
+.stage-questions li+li {border-top:1px solid var(--edge)}
+.goal-theme .goal-journal button.stage-doc-link,.goal-theme .goal-chat button.stage-doc-link,.goal-chat button.stage-doc-link {
+  display:block;max-width:100%;height:auto;padding:6px 0;text-align:left;white-space:normal;line-height:1.6;
+  border:0;background:transparent;color:var(--accent-ink,var(--chat-accent));cursor:pointer;text-decoration:underline;text-underline-offset:4px
+}
+.goal-chat.stage-doc {z-index:503;width:min(850px,96vw);height:min(940px,95dvh);font-size:16px;color:#242235}
+html[data-theme=dark] .goal-chat.stage-doc {color:#f4f2fb}
+.stage-doc .goal-chat-log {scrollbar-gutter:stable;overflow-y:scroll}
+.stage-doc h3 {margin:16px 0 8px;font-size:16px}
+.stage-doc section {padding:12px 0;border-top:1px solid var(--edge)}
+.stage-doc .goal-chat-log p {color:inherit;margin:3px 0 0}
+.stage-doc section b {margin-right:10px;color:var(--chat-accent);font-size:14px}
+.goal-chat.stage-doc footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;color:#fff;background:#392666;font-size:16px;padding:14px 24px}
+.goal-chat.stage-doc footer strong {color:#fff;font-size:18px;font-weight:700}
+.stage-doc li {margin-bottom:6px}
+.stage-doc ul {padding-left:20px}
+.goal-assessment textarea:focus {outline:2px solid var(--chat-accent);outline-offset:2px}
+.goal-assessment legend { font-weight:600; padding:0; margin-bottom:8px }
+.goal-assessment label { display:flex; align-items:baseline; gap:10px; padding:8px; border-radius:8px; cursor:pointer }
+.goal-assessment label:has(:checked),.goal-assessment label:hover { background:var(--chat-soft) }
+.goal-assessment input[type=radio] { accent-color:#6746b4; width:auto; flex:none }
+.goal-assessment em { font-size:12px; margin-left:8px; color:var(--chat-accent); font-style:normal }
+.goal-assessment textarea { box-sizing:border-box; padding:8px; border:1px solid var(--chat-accent); border-radius:8px }
+.goal-assessment footer .goal-chat-bar { justify-content:space-between; gap:12px }
+.goal-assessment button { flex:none }
+.serial-step {border-bottom:1px solid var(--edge);padding-block:10px}
+.serial-step small {float:right}
+.goal-assessment .goal-chat-bar {flex-wrap:wrap}
+.goal-chat footer > .goal-chat-bar { justify-content:flex-end }
+@media(max-width:600px) {
+  .goal-chat { width:100vw; height:100dvh; border-radius:0 }
+  .goal-chat header,.goal-chat-log,.goal-chat footer { padding:12px 16px }
+}

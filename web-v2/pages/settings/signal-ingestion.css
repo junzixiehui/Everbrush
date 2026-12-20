@@ -1,0 +1,94 @@
+.ingestion-page { max-width: 1500px; }
+.ingestion-page .page-header { align-items: center; margin-bottom: 12px; }
+.ingestion-page .page-header h1 { margin: 8px 0 0; }
+.ingestion-settings-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ingestion-breadcrumb { color: var(--muted); font-size: 13px; }
+.ingestion-version, .ingestion-status { padding: 5px 10px; border: 1px solid var(--edge); border-radius: 6px; font-size: 12px; white-space: nowrap; }
+.ingestion-version { color: #6142bb; background: #f2edff; }
+.ingestion-intro { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0 0 24px; }
+.ingestion-intro a { margin-left: 12px; color: #6446bd; white-space: nowrap; }
+.ingestion-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--edge); margin-bottom: 20px; }
+.ingestion-tabs button { padding: 10px 2px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); font-size: 14px; }
+.ingestion-tabs button[data-state="active"] { color: #623dd2; border-bottom-color: #7048db; }
+.ingestion-toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+.ingestion-search { flex: 1; max-width: 360px; }
+.ingestion-search input { width: 100%; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel, white); color: var(--text); }
+.ingestion-toolbar > .button { margin-left: auto; }
+.ingestion-toolbar :is(.button, .field-select-trigger), .ingestion-actions :is(.button, .quiet) { min-height: 32px; font-size: 12px; padding: 5px 10px; }
+.ingestion-workspace { display: grid; grid-template-columns: minmax(250px, .75fr) minmax(0, 1.7fr); border: 1px solid var(--edge); border-radius: 12px; background: var(--panel, white); min-height: 460px; overflow: clip; }
+.ingestion-list { border-right: 1px solid var(--edge); min-width: 0; }
+.ingestion-list-caption { display: flex; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--edge); font-size: 13px; }
+.ingestion-list-caption > span, .ingestion-list-item small { color: var(--muted); font-size: 12px; }
+.ingestion-list-item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; background: transparent; padding: 18px; color: var(--text); }
+.ingestion-list-item.is-selected { background: #f4f0ff; box-shadow: inset 3px 0 #7953d7; }
+.ingestion-list-item strong { display: block; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.ingestion-list-item > span { display: flex; justify-content: space-between; font-size: 12px; margin-top: 9px; }
+.ingestion-list-item p { font-size: 12px; color: var(--muted); margin: 7px 0 0; }
+.ingestion-list-summary { overflow-wrap: anywhere; line-height: 1.6; }
+.ingestion-detail { padding: 24px 28px; min-width: 0; }
+.ingestion-detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ingestion-detail-heading h2 { margin: 6px 0 10px; font-size: 20px; line-height: 1.45; overflow-wrap: anywhere; }
+.ingestion-eyebrow { font-size: 12px; color: var(--muted); }
+.ingestion-detail-placeholder { padding: 110px 12px; text-align: center; color: var(--muted); }
+.ingestion-detail-placeholder small { display: block; line-height: 1.7; }
+.ingestion-empty { padding: 48px 24px; color: var(--muted); line-height: 1.8; }
+.ingestion-empty h2 { color: var(--text); font-size: 16px; margin: 0 0 8px; }
+.ingestion-empty p { font-size: 13px; margin: 0; }
+.ingestion-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; }
+.ingestion-note { padding: 12px 14px; background: #f6f3fc; border-left: 2px solid #c8b7ef; color: #59506f; font-size: 13px; line-height: 1.7; margin: 14px 0; overflow-wrap: anywhere; }
+.ingestion-facts { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 14px 16px; font-size: 13px; line-height: 1.7; margin: 24px 0; }
+.ingestion-facts dt { color: var(--muted); }
+.ingestion-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ingestion-technical, .ingestion-history { border-top: 1px solid var(--edge); padding-top: 16px; margin-top: 20px; font-size: 13px; }
+.ingestion-page summary, .ingestion-dialog summary { cursor: pointer; }
+.ingestion-page pre { padding: 14px; max-height: 300px; overflow: auto; background: #f7f6fa; font-size: 12px; border-radius: 6px; }
+.ingestion-history ol { list-style: none; padding: 0; }
+.ingestion-history li { padding: 10px 0; border-bottom: 1px solid var(--edge); }
+.ingestion-history time { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.ingestion-feedback { font-size: 13px; line-height: 1.7; margin-top: 16px; overflow-wrap: anywhere; }
+.ingestion-recovery { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ingestion-recovery p { width: 100%; margin: 8px 0; }
+.ingestion-recovery code { font-size: 11px; overflow-wrap: anywhere; }
+.command-dialog.ingestion-dialog { width: min(94vw, 720px); display: flex; flex-direction: column; max-height: calc(100dvh - 32px); overflow: hidden; padding: 0; }
+.ingestion-dialog-header { flex: 0 0 auto; padding: 20px 24px 16px; display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--edge); }
+.ingestion-dialog-header > div { flex: 1; min-width: 0; }
+.ingestion-dialog-header h2 { margin: 0 0 6px; font-size: 19px; }
+.ingestion-dialog-header p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.ingestion-dialog form { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.ingestion-dialog .ingestion-form-body { border: 0; padding: 16px 24px; margin: 0; overflow: auto; min-height: 0; scrollbar-gutter: stable; }
+.ingestion-form-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.ingestion-form-fields > fieldset { border: 1px solid var(--edge); border-radius: 8px; padding: 10px 14px; margin: 18px 0; min-width: 0; }
+.ingestion-form-body legend { font-size: 13px; padding: 0 6px; }
+.ingestion-form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 18px; }
+.ingestion-dialog .ingestion-form-body label { font-size: 13px; min-width: 0; }
+.ingestion-dialog input { min-height: 36px; padding: 8px 10px; border: 1px solid var(--edge); border-radius: 7px; background: white; color: var(--text); }
+.ingestion-dialog input[readonly] { background: #f6f5f9; color: var(--muted); }
+.ingestion-dialog .field-select { margin: 8px 0; min-width: 0; }
+.ingestion-dialog .field-select-trigger { min-width: 0; }
+.ingestion-dialog .field-select-trigger > span { overflow: hidden; text-overflow: ellipsis; }
+.ingestion-dialog .copy { font-size: 12px; line-height: 1.7; }
+.ingestion-dialog-footer { flex: 0 0 auto; padding: 14px 24px; border-top: 1px solid var(--edge); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ingestion-dialog-footer .ingestion-message { flex: 1; min-width: 100px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.ingestion-dialog-footer .button { min-height: 36px; }
+.ingestion-dialog-footer .ingestion-recovery { width: 100%; }
+.ingestion-page :focus-visible, .ingestion-dialog :focus-visible { outline: 2px solid #7650d1; outline-offset: 3px; }
+.ingestion-page button:disabled, .ingestion-dialog button:disabled { opacity: .55; cursor: not-allowed; }
+.ingestion-loading, .ingestion-load-error { margin-top: 24px; }
+html[data-theme="dark"] :is(.ingestion-note, .ingestion-version, .ingestion-list-item.is-selected, .ingestion-page pre) { background: var(--dark-raised); color: var(--text); }
+html[data-theme="dark"] .ingestion-dialog input { background: var(--dark-raised); color: var(--text); }
+@media (max-width: 760px) {
+  .ingestion-intro a { display: block; margin: 6px 0 0; }
+  .ingestion-toolbar { flex-wrap: wrap; gap: 10px; }
+  .ingestion-search { flex-basis: 100%; max-width: none; }
+  .ingestion-toolbar :is(.button, .field-select-trigger), .ingestion-actions :is(.button, .quiet), .ingestion-dialog :is(.button, .quiet, .field-select-trigger), .ingestion-tabs button { min-height: 44px; }
+  .ingestion-workspace { display: block; min-height: 300px; }
+  .ingestion-list { border-right: 0; }
+  .ingestion-detail { display: none; padding: 18px; }
+  .ingestion-show-detail .ingestion-list { display: none; }
+  .ingestion-show-detail .ingestion-detail { display: block; }
+  .ingestion-form-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ingestion-dialog-header, .ingestion-dialog-footer { padding: 14px 16px; }
+  .ingestion-dialog .ingestion-form-body { padding: 12px 16px; }
+  .ingestion-facts { grid-template-columns: 78px minmax(0, 1fr); gap: 12px; }
+  .ingestion-dialog input { min-height: 44px; }
+}

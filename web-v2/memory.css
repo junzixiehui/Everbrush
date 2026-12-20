@@ -1,0 +1,462 @@
+:root {
+  --project-selection: var(--selected);
+  --text: var(--ink);
+  --panel: white;
+  --violet: var(--accent);
+}
+.ew-workspace {
+  display: flex;
+  position: relative;
+  height: calc(100dvh - 51px);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ew-left,
+.ew-right {
+  flex: none;
+  width: clamp(224px, 18vw, 300px);
+  padding: 0 14px 18px;
+  overflow: auto;
+  background: white;
+  border-right: 1px solid var(--edge);
+}
+.ew-right {
+  border: 0;
+  border-left: 1px solid var(--edge);
+  font-size: 13px;
+}
+.ew-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(14px, 2.3vw, 42px);
+}
+.ew-center-content {
+  flex: 1;
+  overflow: auto;
+  padding: 20px 2px;
+  min-height: 0;
+}
+.ew-left > .row,
+.ew-center-bar,
+.ew-right-bar {
+  min-height: 60px;
+}
+.ew-center-bar,
+.ew-right-bar {
+  border-bottom: 1px solid var(--edge);
+}
+.ew-right-bar,
+.ew-right-bar > div,
+.ew-open-tab,
+.ew-filters,
+.ew-stages,
+.ew-nodes,
+.ew-create-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ew-right-bar,
+.ew-right-bar > div,
+.ew-filters {
+  justify-content: space-between;
+}
+.ew-right-bar > div {
+  flex: 1;
+}
+.ew-workspace-tabs {
+  overflow: auto;
+  scrollbar-width: thin;
+  white-space: nowrap;
+  min-width: 0;
+}
+.ew-workspace-tabs > *,
+.ew-open-tab {
+  flex: none;
+}
+.ew-workspace-tabs button {
+  padding: 7px 8px;
+  color: var(--soft);
+  font-weight: 500;
+}
+.ew-workspace-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--selected);
+}
+.ew-open-tab button:first-child {
+  max-width: 160px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ew-workspace h1 {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.ew-left h1 {
+  font-size: 16px;
+}
+.ew-left .tool {
+  font-size: 21px;
+}
+.ew-workspace h2,
+.ew-dialog h2 {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+.ew-workspace h3,
+.ew-dialog h3 {
+  font-size: 13px;
+  margin: 18px 0 5px;
+}
+.ew-left h3,
+.ew-workspace small,
+.ew-dialog small,
+.ew-workspace .muted {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ew-views {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.ew-views button {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.ew-search {
+  background: var(--wash);
+  padding: 8px 10px;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 13px;
+}
+.ew-filters {
+  margin: 10px 0 20px;
+}
+.ew-filters button,
+.ew-right-bar button,
+.ew-panel button:not(.ew-row),
+.ew-dialog button {
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.ew-right-bar button {
+  display: grid;
+  place-items: center;
+  padding: 7px;
+}
+.ew-views svg,
+.ew-right-bar svg,
+.send svg,
+.ew-center-bar svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.ew-workspace :is([aria-selected='true'], [aria-pressed='true'], .selected) {
+  background: var(--selected);
+  color: var(--accent);
+}
+.ew-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.ew-row strong {
+  font-weight: 550;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ew-row small,
+.ew-nodes small {
+  display: block;
+  margin-top: 5px;
+}
+.ew-left .ew-row {
+  display: block;
+  padding: 10px 8px;
+  font-size: 13px;
+  border: 0;
+}
+.ew-left .ew-badge {
+  display: none;
+}
+.ew-badge {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #9f581b;
+}
+.ew-panel {
+  margin: 0 0 22px;
+}
+.ew-panel p,
+.ew-dialog p,
+.ew-right p {
+  margin: 8px 0 12px;
+  color: var(--soft);
+  line-height: 1.75;
+}
+.ew-center-content > .ew-panel:first-child {
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  background: #f7f7fd;
+  border-radius: 8px;
+}
+.ew-center-content > .ew-panel:first-child .ew-row {
+  padding-left: 0;
+}
+.ew-workspace a,
+.ew-panel button:not(.ew-row),
+.ew-dialog a {
+  color: var(--accent);
+}
+.ew-columns,
+.ew-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 25px;
+}
+.ew-columns > div + div {
+  border-left: 1px solid var(--edge);
+  padding-left: 20px;
+  font-size: 13px;
+}
+.ew-right-content {
+  padding-top: 18px;
+}
+.ew-right article,
+.ew-right-content p,
+.ew-create article {
+  border-bottom: 1px solid var(--edge);
+  padding: 9px 0;
+}
+.ew-right a {
+  display: block;
+}
+.ew-stages,
+.ew-nodes,
+.ew-create-actions {
+  flex-wrap: wrap;
+}
+.ew-stages {
+  margin-top: 15px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.ew-stages span,
+.ew-nodes button {
+  background: var(--wash);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.ew-workspace details,
+.ew-dialog details {
+  border: 0;
+  border-top: 1px solid var(--edge);
+  margin: 0;
+  padding: 12px 0;
+}
+.ew-workspace summary,
+.ew-dialog summary {
+  font-weight: 550;
+  cursor: pointer;
+  color: var(--ink);
+}
+.ew-workspace details + .ew-panel:not(details) {
+  margin-top: 18px;
+}
+.ew-workspace header {
+  position: static;
+  height: auto;
+  padding: 6px 0;
+}
+.ew-workspace :is(pre, table) {
+  display: block;
+  overflow: auto;
+  max-width: 100%;
+}
+.project-chat-turn {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ew-constant-composer {
+  width: min(100%, 820px);
+  margin: auto;
+  padding: 10px 0 16px;
+  max-height: 46dvh;
+  overflow: auto;
+}
+.project-composer-box {
+  border: 1px solid #dadce4;
+  border-radius: 15px;
+  box-shadow: 0 2px 8px #15173808;
+  padding: 10px 13px;
+}
+.project-composer-box:focus-within {
+  border-color: var(--accent);
+}
+.project-composer-box textarea {
+  width: 100%;
+  field-sizing: content;
+  min-height: 54px;
+  max-height: 120px;
+  resize: none;
+  outline: none;
+}
+.send {
+  background: var(--accent);
+  color: white;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.send:hover {
+  background: #4349b9;
+}
+.ew-workspace button:disabled,
+.ew-dialog button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ew-workspace .ew-decision-tools {
+  border: 0;
+  padding: 7px 4px 0;
+}
+.ew-decision-tools summary {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ew-decision-tools button,
+.ew-changes button {
+  padding: 6px;
+  color: var(--accent);
+}
+.ew-overlay {
+  position: fixed;
+  inset: 0;
+  background: #10142644;
+  z-index: 20;
+}
+.ew-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 640px);
+  height: fit-content;
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+  z-index: 21;
+  overflow-wrap: anywhere;
+}
+.ew-dialog > button {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  font-size: 20px;
+}
+.ew-dialog textarea,
+.ew-panel textarea,
+.ew-changes input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 8px 0;
+}
+.ew-dialog textarea {
+  min-height: 100px;
+}
+.ew-create-actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.ew-create-actions button:last-child {
+  color: white;
+  background: var(--accent);
+  padding: 8px 12px;
+}
+.ew-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+}
+[role='alert'] {
+  color: #a63231;
+}
+.veil {
+  display: none;
+}
+@media (max-width: 1060px) {
+  .ew-right {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 8;
+    width: min(320px, 85vw);
+  }
+  [data-right='true'] .veil {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    background: #15173733;
+  }
+}
+@media (max-width: 900px) {
+  .ew-left {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 8;
+    width: min(300px, 85vw);
+  }
+  [data-left='true'] .veil {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    background: #15173733;
+  }
+}
+@media (max-width: 700px) {
+  .ew-columns,
+  .ew-comparison {
+    display: block;
+  }
+  .ew-columns > div + div {
+    border: 0;
+    padding: 0;
+  }
+  .ew-workspace-tabs {
+    gap: 3px;
+  }
+  .ew-workspace-tabs button {
+    font-size: 13px;
+    padding: 5px;
+  }
+  .ew-center-bar {
+    gap: 3px;
+  }
+}
+

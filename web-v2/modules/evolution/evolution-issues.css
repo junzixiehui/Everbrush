@@ -1,0 +1,17 @@
+.evolution-issue { padding: 20px; min-width: 0; overflow-wrap: anywhere; }
+.evolution-issue header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.evolution-issue h3 { margin: 0; }
+.evolution-issue .issue-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.evolution-issue dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.evolution-issue dt { font-size: 12px; opacity: .7; }
+.evolution-issue dd { margin: 4px 0 0; }
+.evolution-issue details { border-top: 1px solid var(--border-color, #e4e7ec); padding-block: 12px; }
+.evolution-issue summary { cursor: pointer; line-height: 1.6; }
+.evolution-issue pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; font-size: 12px; }
+.issue-dispatch form, .issue-dispatch label { display: grid; gap: 10px; }
+.issue-dispatch form { padding-top: 12px; }
+.issue-dispatch textarea { width: 100%; min-height: 100px; box-sizing: border-box; }
+.issue-dispatch .issue-consent { display: flex; align-items: flex-start; }
+.evolution-issue :focus-visible { outline: 2px solid var(--accent, #7954ce); outline-offset: 3px; }
+@media (max-width: 600px) { .evolution-issue { padding: 14px; } .evolution-issue dl { grid-template-columns: 1fr; } }
+

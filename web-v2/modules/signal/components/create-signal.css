@@ -1,0 +1,12 @@
+.signal-create-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.signal-create-actions button { white-space: nowrap; }
+.command-dialog.create-signal-dialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.create-signal-dialog form { display: grid; gap: 12px; margin-top: 14px; }
+.create-signal-dialog label { display: grid; gap: 5px; font-size: 13px; }
+.create-signal-dialog :is(input, textarea) { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--edge); border-radius: 7px; background: inherit; color: var(--text); font: inherit; }
+.create-signal-dialog textarea { resize: vertical; }
+.create-signal-dialog .actions { justify-content: flex-end; }
+.create-signal-dialog summary { font-size: 13px; cursor:pointer; }
+.create-signal-dialog .orca-input textarea { border:none; padding:0; resize:none; }
+.create-signal-recent ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.create-signal-recent button { display: block; width: 100%; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

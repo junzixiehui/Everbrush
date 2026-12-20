@@ -1,0 +1,14 @@
+.identifier {
+  display: block;
+  margin-block: 4px;
+  color: var(--muted, #605b71);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.identifier code {
+  color: inherit;
+  font-size: inherit;
+  user-select: all;
+}

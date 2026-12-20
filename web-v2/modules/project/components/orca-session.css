@@ -1,0 +1,220 @@
+.orca-room {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  height: 100%;
+  min-width: 0;
+  color: var(--ink, #25272c);
+  --text: var(--ink, #25272c);
+  --project-selection: var(--selected, #ededfa);
+  --project-rail: var(--wash, #f6f7fa);
+}
+.orca-room .project-center-content {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.orca-room .project-chat-transcript {
+  padding: 8px;
+  box-sizing: border-box;
+}
+.orca-room .project-chat-turn {
+  grid-template-columns: minmax(0, 1fr);
+}
+.orca-room .project-chat-activity,
+.orca-room .project-chat-activity details {
+  margin: 0;
+  padding: 4px;
+  border: 0;
+}
+.orca-room .project-chat-question {
+  font-size: 14px;
+}
+.orca-room .project-chat-reply {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.orca-room .project-chat-reply svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+}
+.orca-room .project-chat-reply pre {
+  overflow: auto;
+}
+.orca-room .project-composer {
+  margin: 0;
+  padding-top: 8px;
+}
+.orca-room .project-chat-dock {
+  max-height: 55vh;
+  overflow: auto;
+}
+.orca-room .project-chat-error,
+.project-composer [role='alert'] {
+  color: #af3131;
+}
+.orca-confirm {
+  padding: 10px;
+  background: var(--wash, #f5f6fa);
+  font-size: 13px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+.orca-confirm button {
+  margin: 3px;
+  padding: 6px;
+  color: var(--accent, #5359cb);
+}
+.orca-options.orca-note {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+.orca-options.orca-note select {
+  max-width: min(100%, 180px);
+  background: transparent;
+  padding: 3px;
+}
+.orca-options.orca-note span {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.orca-note {
+  overflow-wrap: anywhere;
+}
+.orca-files {
+  max-height: min(220px, 25vh);
+  overflow: auto;
+  padding: 4px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.orca-files details {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.orca-files .project-file-rows {
+  list-style: none;
+  padding-inline-start: 12px;
+  margin: 0;
+}
+.orca-files .project-file-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.orca-files .project-file-location span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orca-files .project-file-row {
+  display: block;
+  padding: 4px;
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.orca-files summary.project-file-row {
+  display: list-item;
+}
+.orca-files .project-file-search {
+  width: 100%;
+  padding: 6px;
+  margin: 4px 0;
+  background: var(--wash, #f5f5f7);
+  border-radius: 6px;
+}
+.project-chat-dock {
+  max-height: 58dvh;
+  overflow: auto;
+}
+.orca-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: var(--soft, #636873);
+}
+.orca-overlay {
+  position: fixed;
+  inset: 0;
+  background: #14183144;
+  z-index: 90;
+}
+.orca-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 91;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  width: min(650px, 100vw);
+  box-sizing: border-box;
+  padding: 18px;
+  box-shadow: -10px 0 35px #15173810;
+  overflow: auto;
+}
+.orca-dialog > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--edge, #eee);
+  padding: 0 0 14px;
+}
+.orca-dialog h2 {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.orca-dialog > div:first-child button {
+  padding: 6px;
+  font-size: 20px;
+}
+.orca-dialog .orca-room,
+.ov-detail .orca-room {
+  flex: 1;
+  min-height: 240px;
+  height: auto;
+}
+.orca-employee {
+  height: calc(100dvh - 210px);
+  min-height: 340px;
+}
+.orca-room .project-chat-turn {
+  display: grid;
+}
+.orca-room .project-center-content {
+  max-height: none;
+}
+.orca-room .project-composer textarea {
+  border: 0;
+  resize: none;
+}
+.orca-room button {
+  cursor: pointer;
+}
+.orca-room .project-chat-reply p {
+  margin: 8px 0;
+}
+.orca-room .project-chat-question {
+  padding: 10px 14px;
+}
+.orca-room .project-chat-answer {
+  white-space: normal;
+}
+.orca-tools [aria-pressed='true'] {
+  color: var(--accent, #5359cb);
+  background: var(--selected, #edeefa);
+}
+

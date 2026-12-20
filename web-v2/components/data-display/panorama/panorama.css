@@ -1,0 +1,108 @@
+.panorama-node[data-state="recorded"] .pn-badge,.pn-badge[data-state="recorded"] { background: #e5f0e9; color: #315e50; }
+.panorama-node[data-state="checking"] { border-color: #ba8848; }
+.panorama-node[data-state="checking"] .pn-badge,.pn-badge[data-state="checking"] { background: #f8ead5; color: #845520; }
+.panorama-progress { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 11px 0; border-block: 1px solid var(--edge); margin-bottom: 18px; }
+.panorama-progress > div { display: flex; align-items: center; gap: 10px; font-size: 13px; min-width: 0; }
+.panorama-progress strong { font-size: 14px; }
+.panorama-progress > div > span:not(.panorama-live-dot) { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.panorama-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #6652b6; flex-shrink: 0; }
+.panorama-progress button { font-size: 13px; min-height: 34px; padding: 7px 12px; white-space: nowrap; }
+.live-panorama-layout { display: grid; grid-template-columns: minmax(0,1fr) 310px; gap: 22px; align-items: start; }
+.panorama-canvas-panel { min-width: 0; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.panorama-canvas-heading,.panorama-canvas-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 15px; font-size: 12px; color: var(--muted); background: var(--panel); }
+.panorama-canvas-heading { border-bottom: 1px solid var(--edge); }
+.panorama-canvas-heading .quiet,.panorama-canvas-footer .quiet { font-size: 12px; border: 0; padding: 4px 8px; background: transparent; }
+.live-panorama-canvas { height: 650px; background: #f3f2f7; }
+.live-panorama-canvas .react-flow { color-scheme: light; --xy-background-color: #f3f2f7; --xy-node-color: #252337; }
+.live-panorama-canvas .react-flow__attribution { font-size: 11px; }
+.panorama-canvas-footer { border-top: 1px solid var(--edge); }
+.panorama-canvas-footer > div { display: flex; align-items: center; gap: 9px; }
+.panorama-canvas-footer output { min-width: 35px; text-align: center; font-variant-numeric: tabular-nums; }
+.pn-line { width: 22px; height: 0; border-top: 2px solid #91b3a2; }
+.pn-line.pending { border-top: 2px dashed #c0b8d1; }
+.panorama-node { width: 100%; box-sizing: border-box; border: 1px solid #dedce7; border-radius: 8px; padding: 11px 14px; background: #fff; color: #252337; text-align: left; }
+.panorama-node[data-state="succeeded"],.panorama-node[data-state="completed"] { border-color: #b8cec2; }
+.panorama-node[data-state="queued"] { border-style: dashed; color: #696779; background: #faf9fc; }
+.panorama-node:is([data-state="waiting"],[data-state="failed"],[data-state="unknown"],[data-state="blocked"],[data-state="awaiting_acceptance"]) { border-color: #ba8848; background: #fff8ed; }
+.react-flow__node.selected .panorama-node { outline: 2px solid #9d8acb; outline-offset: 3px; }
+.pn-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #696779; }
+.pn-badge { font-weight:400; display: inline-block; padding: 3px 6px; border-radius: 5px; font-size: 11px; line-height: 1.4; background: #eeeaf6; color: #665b7e; white-space: nowrap; }
+.panorama-node[data-state="succeeded"] .pn-badge,.pn-badge[data-state="succeeded"],.pn-badge[data-state="completed"] { background: #e5f0e9; color: #397963; }
+.panorama-node:is([data-state="waiting"],[data-state="blocked"],[data-state="failed"],[data-state="unknown"],[data-state="awaiting_acceptance"]) .pn-badge,.pn-badge:is([data-state="waiting"],[data-state="failed"],[data-state="unknown"],[data-state="blocked"],[data-state="awaiting_acceptance"]) { color: #956224; background: #f8ead5; }
+.panorama-node > strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; line-height: 1.4; margin-top: 5px; }
+.panorama-node p { font-size: 12px; line-height: 1.5; color: #696779; margin: 5px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panorama-node > small { font-size: 11px; line-height: 1.35; color: #796b99; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panorama-explanation { min-width: 0; padding: 0; outline: 0; overflow-wrap: anywhere; }
+.panorama-explanation-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin: 3px 0 16px; }
+.panorama-explanation > h2 { font-size: 21px; line-height: 1.5; margin: 0 0 10px; }
+.panorama-explanation > p { font-size: 13px; line-height: 1.85; color: var(--muted); }
+.panorama-responsibilities { border-block: 1px solid var(--edge); padding: 17px 0; margin: 19px 0; }
+.panorama-responsibilities > div + div { margin-top: 13px; }
+.panorama-responsibilities dt { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.panorama-responsibilities dd { font-size: 13px; line-height: 1.7; margin: 0; }
+.panorama-details-button { font: inherit; font-size: 13px; color: #6652b6; border: 0; background: transparent; padding: 15px 0; cursor: pointer; text-align: left; }
+.panorama-drawer-overlay { position: fixed; inset: 0; background: #231d3c4d; z-index: 100; }
+.panorama-drawer { position: fixed; inset: 0 0 0 auto; width: min(550px,100vw); height: 100dvh; background: var(--panel); color: var(--text); z-index: 101; overflow-y: auto; box-shadow: -8px 0 45px #231d3c20; }
+.panorama-drawer > header { position: sticky; top: 0; z-index: 2; background: var(--panel); display: flex; justify-content: space-between; align-items: start; gap: 20px; padding: 22px 26px; border-bottom: 1px solid var(--edge); }
+.panorama-drawer header span { font-size: 12px; color: var(--muted); }
+.panorama-drawer h2 { font-size: 21px; line-height: 1.5; margin: 5px 0 0; }
+.panorama-drawer header > button { font-size: 24px; min-width: 36px; min-height: 36px; }
+.panorama-drawer-body { padding: 0 26px 26px; overflow-wrap: anywhere; }
+.panorama-drawer-body > section { border-bottom: 1px solid var(--edge); padding: 18px 0; }
+.panorama-drawer-body h3 { font-size: 14px; margin: 10px 0; }
+.panorama-drawer-body p,.panorama-drawer-body li { font-size: 13px; line-height: 1.85; }
+.panorama-drawer-body details { margin-top: 20px; font-size: 13px; }
+.panorama-drawer-body summary { cursor: pointer; padding: 8px 0; }
+.panorama-drawer-body pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+html[data-theme="dark"] .live-panorama-canvas .react-flow { color-scheme: dark; --xy-background-color: #1b1927; }
+html[data-theme="dark"] .panorama-node { background: #292538; color: #eee9fa; border-color: #6c6283; }
+html[data-theme="dark"] .panorama-node p,html[data-theme="dark"] .pn-heading { color: #c1b5df; }
+html[data-theme="dark"] .panorama-node > small { color: #c1b5df; }
+@media(min-width:1600px) { .live-panorama-layout { grid-template-columns: minmax(0,1fr) 350px; } .live-panorama-canvas { height: 730px; } }
+@media(max-width:1100px) { .live-panorama-layout { grid-template-columns: minmax(0,1fr) 270px; gap: 16px; } }
+@media(max-width:900px) { .live-panorama-layout { grid-template-columns: 1fr; } .panorama-explanation { padding: 20px 4px; } .live-panorama-canvas { height: 610px; } }
+@media(max-width:560px) {
+  .panorama-details-button { min-height:44px; }
+  .panorama-progress { align-items: start; gap: 10px; }
+  .panorama-progress > div:first-child { flex-wrap: wrap; gap: 6px; }
+  .panorama-progress strong { font-size: 12px; }
+  .panorama-progress > div:last-child { flex-shrink: 0; gap: 6px; }
+  .panorama-progress { flex-wrap: wrap; }
+  .panorama-progress button { font-size: 12px; padding: 7px 8px; min-height: 44px; }
+  .live-panorama-canvas { height: 550px; }
+  .panorama-canvas-heading,.panorama-canvas-footer { padding: 9px 8px; font-size: 11px; gap: 6px; }
+  .panorama-canvas-footer > div { gap: 4px; }
+  .pn-line { width: 12px; }
+  .panorama-canvas-footer .quiet { font-size: 11px; padding: 5px; min-height: 44px; }
+  .panorama-drawer > header { padding: 18px; }
+  .panorama-drawer-body { padding: 0 18px 24px; }
+}
+.panorama-models-heading,.panorama-owner-key h3 { font-size: 14px; margin: 21px 0 9px; }
+.panorama-owner-key { border-top: 1px solid var(--edge); margin-top: 12px; padding-top: 1px; }
+.panorama-owner-key p { font-size: 12px; line-height: 1.8; color: var(--muted); margin: 6px 0; }
+.panorama-human-action { background: #fff3dc; color: #704d24; padding: 15px; border-radius: 8px; margin: 19px 0; }
+.panorama-human-action h3 { margin: 0 0 8px; font-size: 14px; }
+.panorama-human-action p,.panorama-human-action li { font-size: 13px; line-height: 1.7; }
+@media(max-width:900px) { .panorama-owner-key { display:none; } }
+.panorama-node[data-state="preview"] { border-style:dashed }
+.panorama-node:is([data-state="clarify"],[data-state="verify"],[data-state="awaiting_start"],[data-state="review"]) { border-color:#ba8848; background:#fff8ed }
+.pn-badge:is([data-state="clarify"],[data-state="verify"],[data-state="awaiting_start"],[data-state="review"]) { color:#956224; background:#f8ead5 }
+.pn-badge:is([data-state="confirmed"],[data-state="answered"]) { background:#e5f0e9; color:#397963 }
+.panorama-progress strong { overflow-wrap:anywhere }
+.panorama-progress > div:first-child { min-width:0 }
+.panorama-progress > div:last-child { flex-shrink:0 }
+
+@property --pn-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.panorama-node:is([data-state="running"],[data-state="executing"]) { position:relative; border-color:#8564df; box-shadow:0 0 12px #794ffa35 }
+.panorama-node:is([data-state="running"],[data-state="executing"])::before {
+  content:""; pointer-events:none; position:absolute; inset:-2px; border-radius:10px; padding:3px;
+  background:conic-gradient(from var(--pn-angle),transparent 40%,#9775fc 86%,#5334cc 98%,transparent);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude;
+  animation:pn-orbit 2.5s linear infinite;
+}
+.react-flow__edge.pn-flowing .react-flow__edge-path { animation:pn-path 800ms linear infinite }
+@keyframes pn-orbit { to { --pn-angle:360deg } }
+@keyframes pn-path { to { stroke-dashoffset:-14 } }
+@media(prefers-reduced-motion:reduce) {
+  .panorama-node:is([data-state="running"],[data-state="executing"])::before,.react-flow__edge.pn-flowing .react-flow__edge-path { animation:none }
+}

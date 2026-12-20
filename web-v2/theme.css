@@ -1,0 +1,29 @@
+html[data-theme=dark] {
+  color-scheme: dark;
+  --ink:#ebeaf3; --soft:#c0c0d1; --muted:#a7a7bd; --edge:#383942;
+  --paper:#202128; --wash:#191a20; --accent:#b3b3ff; --selected:#373755;
+  --hover:#2e303b; --shadow:0 2px 8px #0002;
+  --panel:var(--paper); --background:var(--paper); --text:var(--ink);
+  --project-surface:var(--paper); --project-rail:var(--wash);
+  --project-selection:var(--selected); --project-hover:var(--hover);
+  --danger:#ff99ad;
+}
+html[data-theme=dark] :is(body,main,dialog,.command-dialog,.field-select-menu,.skill-full,.skill-full>.row,.kb-modal,.ov-board button,.lanes button,.orca-input){
+  color:var(--ink);background-color:var(--paper);
+}
+html[data-theme=dark] :is(.orca-send,.button.primary){background:#565cc9;color:#fff}
+html[data-theme=dark] :is(.ingestion-tabs button[data-state=active],.ingestion-intro a){color:var(--accent)}
+html[data-theme=dark] [role=alert]{color:var(--danger)}
+html[data-theme=dark] :is(.lookup,.lookup kbd,.studio-tree-employee-info small){color:var(--soft)}
+html[data-theme=dark] :is(.project-list,.ew-left,.ew-panel,.ov-entry,.ov-detail,.ov-metrics button,.live-panorama-canvas,.panorama-explanation),
+html[data-theme=dark] #goal-root :is(.goal-workspace,.goal-rail,.goal-rail>form,.goal-rail>label,.gp-trigger,.goal-journal,.goal-tabs){
+  background:var(--paper);color:var(--ink);border-color:var(--edge);
+}
+html[data-theme=dark] #goal-root :is(.goal-meta,.goal-meta span,.goal-background p,.goal-journal small,.goal-tabs button,time,dt){color:var(--soft)}
+html[data-theme=dark] #goal-root .goal-rail .goal-list-item:hover{background:var(--hover)}
+html[data-theme=dark] #goal-root .goal-rail .goal-list-item[aria-current=true],
+html[data-theme=dark] .ov-metrics button[aria-pressed=true]{background:var(--selected);color:var(--ink)}
+html[data-theme=dark] #goal-root .goal-tabs button[aria-selected=true]{color:var(--accent)}
+html[data-theme=dark] .ew-center-content>.ew-panel:first-child{background:var(--wash)}
+html[data-theme=dark] :is(.resources,.resources>div:first-child,#goal-root .last-run button){background-color:var(--paper);color:var(--ink)}
+html[data-theme=dark] #goal-root .last-run button:hover{background-color:var(--hover)}

@@ -1,0 +1,77 @@
+.requirements-layout>*{overflow:auto;min-width:0;overflow-wrap:anywhere}
+.goal-rail{background:var(--project-rail);border-right:1px solid var(--edge)}
+.goal-rail header,.requirement-detail-heading,.goal-related h3,.requirement-composer-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.goal-list-item{display:block;color:inherit}
+.goal-list-item:hover{text-decoration:none}
+.goal-list-item i:is([data-state*=开发],[data-state*=测试]){background:#518ac8}
+.goal-list-item i[data-state*=上线]{background:#419c7d}
+.requirement-owners,.requirement-detail-heading p{display:flex;flex-wrap:wrap;gap:3px 10px;color:var(--soft);font-size:12px;margin-top:5px}
+[data-goal-search] input{min-width:0;width:100%}
+.requirement-detail-heading{align-items:start;margin-bottom:14px}
+.requirement-detail-heading h2{font-weight:600;font-size:21px;line-height:1.45}
+.requirement-detail-heading p{margin-top:9px}
+.requirement-detail-heading small{font-size:inherit}
+.requirement-personal-schedule{color:var(--accent)}
+.req-fold{float:right;margin-left:4px}
+.ui-icon-action,.req-fold,.requirement-copy-answer,.requirement-more,.goal-related h3 a{border:0;display:inline-grid;place-items:center;border-radius:6px;color:var(--soft);padding:0;background:none;width:28px;height:28px;flex:none}
+.requirement-more svg{width:19px;fill:currentColor}
+.goal-related h3 a:hover{background:var(--hover)}
+.goal-related,.requirement-schedule{margin:20px 0}
+.goal-related h3,.requirement-schedule h3{font-size:15px;margin-bottom:9px;font-weight:600}
+.goal-related p,.requirement-document p{white-space:pre-wrap;margin:8px 0}
+.requirement-stages,.requirement-schedule ol{list-style:none;margin:0;padding:0}
+.requirement-stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));font-size:12px;color:var(--soft);padding:8px 0}
+.requirement-stages li{position:relative;padding-top:17px;text-align:center}
+.requirement-stages li:before{content:'';position:absolute;left:0;right:0;top:5px;height:1px;background:var(--edge)}
+.requirement-stages li:first-child:before{left:50%}
+.requirement-stages li:last-child:before{right:50%}
+.requirement-stages li:after{content:'';position:absolute;left:calc(50% - 4px);top:2px;width:8px;height:8px;border-radius:50%;background:#c9cdd5;box-shadow:0 0 0 3px white}
+.requirement-stages li[aria-current]{color:var(--accent);font-weight:600}
+.requirement-stages li[aria-current]:after{background:var(--accent);box-shadow:0 0 0 4px var(--selected)}
+.requirement-stages small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.requirement-schedule li{padding:10px 0;border-bottom:1px solid var(--edge);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:13px}
+.requirement-schedule li strong{font-weight:500;grid-column:1;grid-row:1}
+.requirement-schedule li small{grid-column:2;grid-row:1/3;align-self:center}
+.requirement-schedule li :is(span,small){font-size:12px;color:var(--soft)}
+.goal-journal{border-left:1px solid var(--edge)}
+#goal-root .requirement-resources .goal-tabs{gap:0;justify-content:space-between;margin-bottom:12px}
+#goal-root .requirement-resources .goal-tabs button{font-size:12.5px}
+.requirement-document{display:block;padding:12px 4px;width:100%;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:none;text-align:left;color:inherit;line-height:1.65}
+.requirement-document small{display:block;color:var(--soft);font-size:11.5px;margin:2px 0}
+.requirement-history summary small{display:inline-block;margin:0 0 4px;width:calc(100% - 18px)}
+.requirement-history summary::marker{color:var(--muted);font-size:10px}
+.goal-list-item[data-recent=true]::before{content:'最近上线';display:block;padding:10px 0;border-top:1px solid var(--edge);color:var(--muted);font-size:12px}
+.req-tools{display:flex;gap:12px;align-items:baseline;font-size:12px;margin:16px 0 9px;padding-top:14px;border-top:1px solid var(--edge)}
+.req-tools summary,.req-tools>button{border:1px solid var(--edge);border-radius:7px;padding:5px 9px;color:var(--soft);width:fit-content;white-space:nowrap}
+.req-tools summary:hover{background:var(--hover)}
+.req-tools details[open]{flex:1}
+.requirement-owners:empty{display:none}
+.requirement-document small .signal-icon{float:right}
+summary{cursor:pointer}
+.requirement-document summary:hover,.requirement-document[open] summary,a.requirement-document span,button.requirement-document span{color:var(--accent)}
+.requirement-document-content, .requirement-write-confirmation{padding:12px 0}
+.add-doc{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--accent);margin-left:auto}
+.goal-edit fieldset{display:grid;min-width:0;gap:12px;padding:0;border:0;margin:0}
+.goal-edit legend{font-size:17px;font-weight:600;margin:0 0 14px}
+.goal-edit textarea{resize:vertical}
+#goal-root .button{color:white;background:var(--accent);border-color:transparent}
+.requirement-shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+.requirement-shortcuts button,#goal-root .requirement-shortcuts .button{padding:5px 9px;font-size:12px;color:var(--soft);background:white;border:1px solid var(--edge)}
+#goal-root .requirement-shortcuts button:hover{background:var(--hover);color:var(--ink)}
+.requirement-composer{border:0;padding:0;background:white}
+.requirement-composer:focus-within{border-color:var(--accent)}
+.requirement-composer textarea{border:0;resize:vertical;width:100%;outline:none}
+.requirement-composer-footer{font-size:12px;color:var(--soft);position:relative}
+.requirement-composer-footer details{margin-right:auto}
+.requirement-composer-footer details>div{position:absolute;bottom:100%;left:0;padding:14px;background:white;box-shadow:0 4px 20px #26283418;border:1px solid var(--edge);border-radius:10px;max-height:35vh;overflow:auto}
+.requirement-composer-footer button{color:var(--accent);background:var(--selected)}
+.requirement-detail-chat .requirement-transcript{display:none}
+.requirement-transcript{max-height:calc(100dvh - 490px);min-height:150px;overflow:auto;overscroll-behavior:contain}
+.requirement-turn{padding:12px 0}
+.requirement-user-message{margin:0 0 15px auto;width:fit-content;max-width:88%;background:var(--wash);padding:10px 14px;white-space:pre-wrap;border-radius:12px}
+.requirement-tool-run,.requirement-message-author{font-size:12px;color:var(--soft);margin:8px 0}
+.requirement-tool-run pre{white-space:pre-wrap;max-height:280px;overflow:auto}
+.requirement-copy-answer svg{width:15px}
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:1140px){.req-fold{display:none}}
+@media(max-width:800px){.requirement-stages{grid-template-columns:repeat(3,1fr);gap:10px 0}.requirement-schedule li{display:flex;flex-direction:column}.requirement-schedule li small{align-self:start}.goal-rail{border:0}}

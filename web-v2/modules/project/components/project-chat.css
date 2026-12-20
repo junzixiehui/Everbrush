@@ -1,0 +1,25 @@
+.project-chat-dock { flex: none; }
+.project-chat-dock:empty { display: none; }
+.project-chat-transcript { width: min(100%, 780px); margin-inline: auto; padding: 16px; overflow-wrap: anywhere; }
+.project-chat-empty { color: var(--muted); font-size: 13px; margin: 12px 0; }
+.project-chat-turn { display: grid; justify-items: stretch; gap: 10px; margin-block: 12px 24px; }
+.project-chat-question { justify-self: end; max-width: 86%; border-radius: 12px; background: var(--project-selection); padding: 9px 12px; white-space: pre-wrap; }
+.project-chat-question small { display: block; color: var(--muted); margin-top: 4px; }
+.project-chat-status { color: var(--muted); font-size: 12px; }
+.project-chat-status strong { color: var(--text); }
+.project-chat-activity { display: grid; gap: 3px; margin-block: 7px; }
+.project-chat-activity details { padding: 4px 7px; border-radius: 6px; background: var(--project-rail); font-size: 12px; }
+.project-chat-activity summary { cursor: pointer; }
+.project-chat-activity small { color: var(--muted); margin-left: 5px; }
+.project-chat-activity p { white-space: pre-wrap; padding: 4px; }
+.project-chat-answer { margin-top: 8px; line-height: 1.6; }
+.project-chat-answer > * + * { margin-top: 8px; }
+.project-chat-answer :is(pre, table) { display: block; overflow: auto; }
+.project-work-detail-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.project-chat-reference { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px; font-size: 12px; }
+.project-chat-reference input { flex: 1 1 140px; min-width: 0; padding: 5px 7px; border: 1px solid var(--edge); border-radius: 6px; background: var(--project-rail); color: var(--text); }
+.project-composer-tools .project-chat-attach { margin-right: auto; }
+.project-composer-tools :is(.project-chat-attach, .project-chat-history) { width: auto; min-width: 32px; border-radius: 6px; background: transparent; color: var(--text); font-size: 13px; }
+.project-composer-tools :is(.project-chat-attach, .project-chat-history):hover { background: var(--project-hover); }
+.project-chat-model { overflow-wrap: anywhere; }
+.project-chat-error { padding: 4px 5px 0; font-size: 12px; color: var(--text); }

@@ -1,0 +1,413 @@
+:root {
+  --panel: white;
+  --text: var(--ink);
+  --violet: var(--accent);
+}
+.skill-filters {
+  margin-bottom: 20px;
+}
+.skill-filters label {
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  padding: 0 12px;
+  height: 38px;
+  color: var(--soft);
+}
+.skill-filters label:focus-within {
+  border-color: var(--accent);
+}
+.skill-filters input {
+  outline: none;
+}
+.skill-filters .field-select-trigger {
+  min-height: 38px;
+  height: 38px;
+}
+#skills small,
+.skill-document p {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+#skills [role='status']:not(:empty) {
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.skill-line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 2.3fr) 1fr 0.7fr 1.2fr 40px;
+  gap: 10px;
+  border-bottom: 1px solid var(--edge);
+  min-height: 68px;
+  padding: 0 12px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.skill-head {
+  background: var(--wash);
+  min-height: 38px;
+  border: 0;
+  border-radius: 7px;
+}
+.skill-line:hover {
+  background: var(--wash);
+}
+.skill-name {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  gap: 13px;
+  justify-self: start;
+}
+.skill-name:hover {
+  color: var(--accent);
+  background: none;
+  text-decoration: underline;
+}
+.skill-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  background: color-mix(in srgb, currentColor 9%, white);
+}
+.atlas {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 32px;
+}
+.domain-index {
+  position: sticky;
+  top: 78px;
+  align-self: start;
+}
+.domain-index button {
+  width: 100%;
+  padding: 8px;
+  font-size: 13px;
+}
+.domain-index .skill-mark {
+  width: 26px;
+  height: 26px;
+}
+.atlas section {
+  scroll-margin-top: 80px;
+  margin-bottom: 32px;
+}
+.atlas .skill-line {
+  grid-template-columns: minmax(0, 2fr) 1fr 0.6fr 0.8fr 96px;
+  padding: 0 4px;
+}
+.skill-line > .row:last-child {
+  gap: 2px;
+  justify-content: flex-end;
+}
+#skills h2 small {
+  display: inline;
+  margin-left: 5px;
+}
+.skill-full {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+}
+.skill-full > .row {
+  padding: 14px 3%;
+  border-bottom: 1px solid var(--edge);
+  font-size: 12px;
+  color: var(--soft);
+}
+.skill-full h2 {
+  color: var(--ink);
+}
+.skill-document {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 6%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 48px 4%;
+  overflow-wrap: anywhere;
+}
+.skill-document strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.skill-document p,
+.skill-confirm p {
+  margin: 14px 0;
+}
+.skill-document article p {
+  font-size: 15px;
+  color: var(--ink);
+}
+.skill-document h1,
+.skill-document h2 {
+  margin-top: 26px;
+}
+.skill-document blockquote {
+  margin: 12px 0;
+  background: var(--wash);
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+  line-height: 1.9;
+}
+.skill-confirm {
+  padding: 24px;
+  border-radius: 15px;
+  width: min(420px, 92vw);
+}
+.skill-confirm button {
+  padding: 7px 12px;
+}
+.skill-confirm .row {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.skill-confirm .row button:last-child {
+  color: white;
+  background: var(--accent);
+}
+.skill-confirm [aria-pressed='true'] {
+  background: var(--selected);
+}
+@media (max-width: 1100px) {
+  .atlas {
+    display: block;
+  }
+  .domain-index {
+    position: static;
+    display: flex;
+    overflow: auto;
+    margin-bottom: 20px;
+  }
+  .domain-index button {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 760px) {
+  #skills {
+    padding: 20px 14px;
+  }
+  .skill-line,
+  .atlas .skill-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 12px 0;
+  }
+  .skill-line > span {
+    grid-column: 1;
+    padding-left: 47px;
+    font-size: 12px;
+  }
+  .skill-head {
+    display: none;
+  }
+  .skill-line > .row:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .skill-document {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 22px;
+    gap: 26px;
+  }
+  .skill-filters {
+    flex-wrap: wrap;
+  }
+  .skill-filters label {
+    min-width: 160px;
+  }
+  body:has(#skills) .date {
+    display: flex;
+    font-size: 11px;
+  }
+}
+#skills a {
+  text-decoration: none;
+  color: var(--accent);
+}
+#skills a.skill-name {
+  color: var(--ink);
+}
+#skills a:hover {
+  text-decoration: underline;
+  color: var(--accent);
+}
+#skills .tabs a {
+  padding: 7px 0 11px;
+  font-size: 13px;
+  color: var(--soft);
+}
+#skills .tabs a[aria-current] {
+  color: var(--accent);
+  border-bottom: 2px solid;
+  font-weight: 600;
+}
+.skill-line {
+  overflow-wrap: anywhere;
+  padding-block: 10px;
+}
+.skill-name span:last-child,
+.skill-document > * {
+  min-width: 0;
+}
+.skill-filters {
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.skill-filters label {
+  min-width: 180px;
+}
+.skill-filters .field-select {
+  max-width: 210px;
+}
+.facets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 45%), 1fr));
+  gap: 10px;
+}
+.facets .field-select {
+  font-size: 12px;
+  color: var(--soft);
+  margin-bottom: 4px;
+}
+.facets .field-select-trigger {
+  min-height: 34px;
+  padding: 5px 10px;
+}
+.result-count {
+  margin: 10px 0 16px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.result-count button,
+[role='alert'] button {
+  color: var(--accent);
+}
+.domain-index {
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+}
+.domain-index [aria-current],
+.domain-index [aria-pressed='true'],
+.skill-full [aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--accent);
+}
+.skill-full,
+.evidence-overlay {
+  position: fixed;
+  inset: 0;
+  background: white;
+  z-index: 20;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.skill-full > .row {
+  position: sticky;
+  top: 0;
+  background: white;
+  flex-wrap: wrap;
+}
+.skill-full > .row button,
+.command-dialog button {
+  font-size: 14px;
+  padding: 6px 9px;
+}
+.skill-document {
+  max-width: 1360px;
+  padding: 30px 4%;
+  gap: 4%;
+}
+.skill-document pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--wash);
+  padding: 16px;
+}
+.skill-document table {
+  display: block;
+  overflow: auto;
+}
+.skill-document td,
+.skill-document th {
+  border: 1px solid var(--edge);
+  padding: 6px;
+}
+.skill-document article {
+  line-height: 1.8;
+}
+.evidence-overlay {
+  background: #181f332c;
+}
+.command-dialog {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, 92vw);
+  max-height: 90dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+}
+.command-dialog .actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  gap: 8px;
+}
+.command-dialog fieldset {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.command-dialog fieldset label {
+  display: inline-block;
+  margin: 5px;
+}
+.command-dialog p {
+  margin: 12px 0;
+}
+.command-dialog .primary {
+  background: var(--accent);
+  color: white;
+}
+.danger-action,
+[role='alert'] {
+  color: #b73227;
+}
+@media (min-width: 761px) {
+  #skills > .skill-line {
+    grid-template-columns: minmax(0, 2fr) 1.15fr 1.15fr 1fr 32px;
+  }
+}
+@media (max-width: 760px) {
+  .skill-full > .row h2 {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+  }
+  .skill-document {
+    gap: 24px;
+  }
+  .skill-filters input {
+    min-width: 0;
+    width: 100%;
+  }
+  .skill-line > span {
+    grid-column: 1/-1;
+  }
+}

@@ -1,0 +1,63 @@
+.goal-theme .goal-workspace .goal-controls .gp-trigger {
+  background:var(--accent-ink); color:var(--project-surface); padding:5px 13px;
+  min-height:32px; border:0; border-radius:7px; font-size:14px; font-weight:500; white-space:nowrap;
+}
+.goal-theme .goal-workspace .goal-controls .gp-trigger:hover { filter:brightness(1.1) }
+.goal-chat-shade.goal-assessment-shade { z-index:502 }
+.goal-chat.goal-assessment { z-index:503 }
+.gp-dialog {
+  position:fixed; inset:0; margin:auto; z-index:501; width:min(1480px,96vw); height:92dvh;
+  display:flex; flex-direction:column; background:var(--background); color:var(--text); border-radius:16px;
+  box-shadow:0 18px 64px #17152b33; overflow:hidden;
+}
+.gp-dialog > header {display:flex;align-items:center;gap:18px;padding:16px 22px}
+.gp-dialog > header > div {flex:1;min-width:0}
+.gp-dialog > header p {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);margin:2px 0 0}
+.gp-dialog > header > span {color:var(--violet);font-weight:600}
+.gp-dialog > header button {display:grid;place-items:center;border:none;background:transparent;width:34px;height:34px}
+.gp-dialog > header button svg {width:18px;height:18px}
+.gp-dialog [role=alert] {color:#a03146;padding:12px;overflow-wrap:anywhere;max-height:30dvh;overflow:auto}
+.gp-dialog > p {padding:20px}
+.gp-content {min-height:0;flex:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 22px}
+.gp-content .live-panorama-layout {min-height:0;align-items:stretch}
+.gp-content .panorama-canvas-panel {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.gp-content .live-panorama-canvas {height:100%;min-height:0}
+.gp-content .panorama-explanation {overflow:auto;overscroll-behavior:contain;padding-right:6px}
+.gp-content .panorama-progress strong {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gp-copy {white-space:pre-wrap}
+.gp-actions {border:0;min-width:0;padding:0;margin:0}
+.gp-actions .gp-answer {display:inline}
+.gp-actions.panorama-human-action {padding:15px;margin:19px 0}
+.gp-actions label {display:grid;gap:6px;margin:14px 0;font-size:13px}
+.gp-actions small {font-size:12px}
+.gp-actions :is(input:not([type=checkbox]),textarea) {width:100%;min-width:0;padding:9px;border:1px solid var(--edge);border-radius:7px;background:var(--panel);color:var(--text);font:inherit}
+.gp-actions .gp-check {display:flex;align-items:flex-start;gap:8px}
+.gp-check input {margin-top:5px}
+.gp-actions summary {cursor:pointer;font-weight:500;padding:9px 0}
+.gp-actions details {border-bottom:1px solid var(--edge)}
+.gp-actions button:not(.goal-action) {display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 10px;border:1px solid var(--edge);border-radius:7px;background:var(--panel);color:var(--text);font-size:13px;margin:4px 5px 4px 0}
+.gp-actions button.gp-primary {background:#6644b5;color:white;border-color:transparent}
+.gp-actions button.gp-primary:hover:not(:disabled) {background:#553797}
+body:has(.gp-dialog) .panorama-drawer-overlay {z-index:504}
+body:has(.gp-dialog) .panorama-drawer {z-index:505}
+@media(max-width:900px) {
+  .gp-dialog {width:100vw;height:100dvh;border-radius:0}
+  .gp-dialog > header {gap:8px;padding:12px}
+  .gp-content {display:block;overflow:auto;overscroll-behavior:contain;padding:0 12px}
+  .gp-content .live-panorama-canvas {height:clamp(300px,46dvh,550px)}
+  .gp-content .panorama-explanation {overflow:visible}
+  .gp-content .panorama-progress > div:first-child {flex-wrap:wrap}
+  .gp-content .panorama-progress strong {max-width:100%}
+}
+@media(max-height:540px) and (min-width:901px) {
+  .gp-content {display:block;overflow:auto}
+  .gp-content .live-panorama-layout {height:430px}
+}
+
+.gp-report { overflow-wrap:anywhere; line-height:1.75; margin:12px 0; font-size:14px; min-width:0 }
+.gp-report summary {cursor:pointer;color:var(--violet);padding:6px 0;font-weight:500}
+.gp-report :is(pre,table) {display:block;max-width:100%;overflow:auto}
+.gp-report :is(h1,h2,h3) {font-size:1.05em;line-height:1.6;margin:12px 0}
+.gp-report blockquote {border-left:3px solid var(--edge);padding-left:12px;margin:10px 0}
+
+.gp-dialog .panorama-explanation section > .panorama-details-button {display:block;padding:8px 0;line-height:1.5}

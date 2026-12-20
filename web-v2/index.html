@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>此刻 · EverBrush 2</title>
+<link rel="stylesheet" href="/desktop.css">
+<link rel="stylesheet" href="/now.css">
+<body>
+<div id="scrim"></div>
+<aside>
+  <div class="brand row"><img src="../assets/brand-touch.webp" alt="">EverBrush</div>
+  <button class="lookup row" id="search"><span data-icon="search"></span><span class="grow">搜索工作</span><kbd>⌘ K</kbd></button>
+  <nav aria-label="主导航"></nav>
+  <footer><span class="profile">E</span><span class="grow">本地用户</span><button id="settings" data-icon="settings" title="设置"></button></footer>
+</aside>
+<main>
+  <header><button id="fold" data-icon="panel" title="切换侧边栏"></button><span id="category">工作</span><span data-icon="right"></span><strong id="pageName">此刻</strong>
+    <span class="date row"><span data-icon="calendar"></span>12 月 20 日 · 周日</span>
+    <div id="orca"></div><button id="find" data-icon="search" title="搜索工作"></button>
+  </header>
+  <div class="page">
+    <div class="row"><h1 class="grow">我需要关注</h1>
+      <button class="tool" id="triage" data-icon="star" title="智能助理 · 总结与排序" aria-label="智能助理"></button>
+      <button class="jump row" data-page="自进化"><span data-icon="star"></span>自进化<span id="learnCount"></span></button>
+      <button class="filter row" id="filter"><span data-icon="filter"></span><span id="filterLabel">筛选</span></button>
+      <div class="row segment"><button id="grid" data-icon="grid" title="卡片视图" aria-pressed="true"></button><button id="list" data-icon="list" title="列表视图" aria-pressed="false"></button></div>
+    </div>
+    <div class="tabs" aria-label="处理状态"></div>
+    <section id="cards" aria-label="关注事项"></section>
+    <section id="group2"></section>
+    <section id="now-delivery"></section>
+    <section id="group0"></section>
+    <div class="below" id="updates"><section id="group1"></section><section id="group3"></section></div>
+  </div>
+</main>
+<dialog id="sheet" aria-labelledby="subject">
+  <div class="bar"><button title="关闭详情" data-icon="close" id="close"></button><span id="section" class="grow"></span><span id="position"></span><button id="prev" data-icon="up" title="上一条"></button><button id="next" data-icon="down" title="下一条"></button></div>
+  <article id="detail"></article><div id="actions"></div>
+</dialog>
+<dialog id="popup" aria-labelledby="popTitle"></dialog>
+<div id="toast" role="status"></div>
+<script src="/shell.js"></script>
+<script src="/commands.js"></script>
+<link rel="stylesheet" href="/orca.css"><script src="/orca.js"></script>
+<script src="/now.js"></script>
+</body></html>

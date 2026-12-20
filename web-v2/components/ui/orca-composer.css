@@ -1,0 +1,140 @@
+.orca-input {
+  background: var(--paper, #fff);
+  border: 1px solid var(--edge, #dadce4);
+  border-radius: 16px;
+  padding: 10px 12px;
+  min-width: 0;
+  box-shadow: 0 2px 8px #15173808;
+  color: var(--ink, #242630);
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+}
+.orca-input:focus-within {
+  border-color: var(--accent, #5359cb);
+}
+.orca-input.orca-input > textarea,
+.orca-input.orca-input > textarea:focus {
+  display: block;
+  background: none;
+  color: inherit;
+  outline: 0;
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  width: 100%;
+  resize: none;
+  field-sizing: content;
+  padding: 2px 3px;
+  min-height: 54px;
+  height: auto;
+  max-height: min(23vh, 160px);
+  font: inherit;
+  box-sizing: border-box;
+}
+.orca-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.orca-meta {
+  flex: 1 0 auto;
+  max-width: calc(100% - 42px);
+  color: var(--soft, #686e78);
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-size: 12px;
+}
+.orca-meta:empty {
+  flex-basis: 0;
+}
+.orca-tools .orca-send {
+  margin-left: auto;
+}
+.orca-tools button,
+.orca-tools select,
+.orca-tools label {
+  cursor: pointer;
+  max-width: 100%;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px;
+  font: inherit;
+}
+.orca-tools button:hover,
+.orca-tools select:hover,
+.orca-tools label:hover {
+  background: var(--wash, #f5f6fa);
+}
+.orca-input .orca-tools button.orca-send {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: var(--accent, #5359cb);
+  color: white;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.orca-tools button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.orca-tools select {
+  max-width: min(130px, 36vw);
+  text-overflow: ellipsis;
+}
+.orca-input .orca-tools .orca-add {
+  font-size: 21px;
+  line-height: 1;
+}
+.orca-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.orca-options select,
+.orca-options input {
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  background: var(--wash, #f4f5f8);
+  padding: 6px;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+}
+.orca-options input {
+  flex: 1;
+}
+.orca-options select {
+  max-width: min(210px, 100%);
+}
+.orca-options button {
+  padding: 4px 7px;
+  color: var(--accent, #5359cb);
+  font-size: 12px;
+}
+.orca-options button[aria-pressed='true'] {
+  background: var(--selected, #eeeefa);
+}
+.orca-note {
+  font-size: 12px;
+  color: var(--soft, #636873);
+  padding: 4px;
+}
+.orca-options select:focus-visible,
+.orca-tools select:focus-visible {
+  outline: 2px solid var(--accent, #5359cb);
+}
+

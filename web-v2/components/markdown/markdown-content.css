@@ -1,0 +1,24 @@
+/* Heading scale and prose rhythm adapted from Orca's markdown-preview.css. */
+.markdown-content { min-width: 0; line-height: 1.7; overflow-wrap: anywhere; }
+.markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.5em 0 .5em;
+  line-height: 1.3;
+}
+.markdown-content h1 { font-size: 1.85em; }
+.markdown-content h2 { font-size: 1.4em; }
+.markdown-content h3 { font-size: 1.15em; }
+.markdown-content h4 { font-size: 1em; }
+.markdown-content :is(p, ul, ol, blockquote, pre, table) { margin: .75em 0; }
+.markdown-content :is(ul, ol) { padding-inline-start: 1.6em; }
+.markdown-content > :first-child { margin-top: 0; }
+.markdown-content > :last-child { margin-bottom: 0; }
+.markdown-content blockquote { padding-inline-start: 1em; border-inline-start: 3px solid var(--edge); }
+.markdown-content :is(pre, :not(pre) > code) { background: color-mix(in srgb, currentColor 6%, transparent); border-radius: 5px; }
+.markdown-content :not(pre) > code { padding: .12em .3em; }
+.markdown-content pre { padding: .75em 1em; overflow-x: auto; white-space: pre; }
+.markdown-content table { display: block; overflow-x: auto; border-collapse: collapse; }
+.markdown-content :is(th, td) { padding: .35em .65em; border: 1px solid var(--edge); }
+.markdown-content img { max-width: 100%; height: auto; }
+.markdown-content :is(.hljs-keyword, .hljs-selector-tag, .hljs-meta) { color: var(--violet); font-weight: 600; }
+.markdown-content :is(.hljs-string, .hljs-regexp, .hljs-number) { color: var(--violet); }
+.markdown-content .hljs-comment { opacity: .75; font-style: italic; }
