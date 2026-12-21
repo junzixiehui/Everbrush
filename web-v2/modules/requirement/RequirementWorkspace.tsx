@@ -1,4 +1,5 @@
 import {OrcaComposer} from '../../components/ui/OrcaComposer';
+import {ChatModel, useChatModel} from '../../components/ui/ChatModel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MarkdownContent } from '../../components/markdown/MarkdownContent';
 import { Link } from 'react-router';
@@ -35,7 +36,7 @@ function ChangeHistory({ workspace }: { workspace: Workspace & { history?: Chang
     </details> : <div key={index} className="requirement-document">{label}</div>;
   })}</div>;
 }
-type Workspace = { turns: Turn[]; items?: RequirementChatItem[]; documents: Document[]; employee?:{id:string;name:string};capabilities?:{id:string;name:string;description:string;path:string;version:string}[];capabilityError?:string;workflows?:{id:string;name:string}[] };
+type Workspace = { turns: Turn[]; items?: RequirementChatItem[]; documents: Document[]; employee?:{id:string;name:string} };
 async function request<T>(url: string, body?: object): Promise<T> {
   const response = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const result = await response.json();
@@ -85,7 +86,8 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
   const [docError,setDocError]=useState('');
   const [readError,setReadError]=useState('');
   const documentKey = useRef(crypto.randomUUID());
-  const pending = useRef<{ id: string; message: string; action: string; planId?: string } | undefined>(undefined);
+  const pending = useRef<{ id: string; message: string; action: string; planId?: string; model?: string } | undefined>(undefined);
+  const chatModel = useChatModel('requirement:' + requirement.id);
   const transcript = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
   const [showLatest, setShowLatest] = useState(false);
@@ -115,12 +117,16 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
     if(!busy)void refresh();
     return () => { cancelled = true; clearTimeout(timer); };
   }, [endpoint,busy]);
-  async function send(action = 'plan', message = draft, planId?: string) {
+  async function send(action = 'chat', message = draft, planId?: string, model = chatModel.selected) {
     if (busy || active || !message.trim()) return;
+    if (chatModel.unavailable && model === chatModel.selected) {
+      setError('所选模型不可用，请重新选择模型。');
+      return;
+    }
     onChat();
     const previous = pending.current;
-    const input = previous && previous.action === action && previous.message === message && previous.planId === planId
-      ? previous : { id: crypto.randomUUID(), action, message, planId };
+    const input = previous && previous.action === action && previous.message === message && previous.planId === planId && previous.model === model
+      ? previous : { id: crypto.randomUUID(), action, message, planId, model };
     pending.current = input;
     setBusy(true); setError('');
     try {
@@ -179,17 +185,16 @@ export function RequirementWorkspace({ requirement, projectName, resourceTarget,
       </div>
       {testDue && <p role="status">已临近计划提测时间。请先核对开发、联调、自测及流水线证据。</p>}
       <form className="requirement-composer" onSubmit={event => { event.preventDefault(); void send(); }}>
-        <OrcaComposer id="requirement-message" label="跟进当前需求" action="发送" placeholder="与需求跟进员工沟通…" onFocus={onChat} value={draft} change={setDraft} send={()=>void send()} max={6000} disabled={busy||active} controls={
-          <div className="requirement-composer-footer"><span>{workspace.employee?.name ?? '正在读取员工…'}</span><details><summary>能力</summary><div>
-          {!!workspace.capabilities?.length && <p>技能：{workspace.capabilities.map(skill=>skill.name).join('、')}</p>}
-          {workspace.capabilityError && <p role="alert">{workspace.capabilityError}</p>}
-          {!!workspace.workflows?.length && <p>工作流：{workspace.workflows.map(flow=>flow.name).join('、')}</p>}
-          {workspace.employee && <Link to={'/people?id='+workspace.employee.id}>查看数字员工与工作流 →</Link>}
-        </div></details></div>}/>
+        <OrcaComposer id="requirement-message" label="跟进当前需求" action="发送" placeholder="与需求跟进员工沟通…" onFocus={onChat} value={draft} change={setDraft} send={()=>void send()} max={6000} disabled={busy||active}
+          blocked={chatModel.unavailable} context={<ChatModel model={chatModel} disabled={busy||active}/>} controls={
+          <div className="requirement-composer-footer">
+            {workspace.employee ? <a href={'/people#/?' + new URLSearchParams({ id: workspace.employee.id })}
+              title="查看负责员工详情">{workspace.employee.name}</a> : <span role="status">未读取到负责员工</span>}
+          </div>}/>
       </form></>}
       {error && <p role="alert">{error}</p>}
       {readError && <p role="alert">沟通和资料读取失败，正在重试。{readError}</p>}
-      {pending.current && !busy && <button disabled={active} onClick={() => {const item=pending.current;if(item)void send(item.action,item.message,item.planId)}}>重试原消息</button>}
+      {pending.current && !busy && <button disabled={active} onClick={() => {const item=pending.current;if(item)void send(item.action,item.message,item.planId,item.model)}}>重试原消息</button>}
     </section>
     {resourceTarget && createPortal(<aside className="requirement-resources">
       <div className="goal-tabs" role="tablist" aria-label="需求资料">

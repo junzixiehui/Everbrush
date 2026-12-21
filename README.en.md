@@ -23,7 +23,7 @@ That's one goal, two tasks that can run in parallel and a decision that stays wi
 
 ## Install
 
-[Download the source ZIP](https://github.com/junzixiehui/Everbrush/archive/refs/heads/main.zip), unzip it and open the folder containing `package.json` in **Codex or Claude Code**. Paste this prompt.
+Open the EverBrush project folder in **Codex or Claude Code** and paste this prompt.
 
 ```text
 Follow the README to install and start EverBrush. Check the database and web app, then open the workspace. Leave agent execution and personal chat history off.
@@ -66,7 +66,7 @@ The example simulates dependencies. It runs no actual tests, creates no workspac
 ### Create a goal
 
 > [!IMPORTANT]
-> Browsing the workspace needs no model. Agent execution is off by default. Before you run a task, read the [first real task guide (Chinese)](docs/快速开始.md#首个真实任务). Configure local Codex, its login directory and a model only in a trusted, isolated environment. Setting `EVERBRUSH_ALLOW_FULL_ACCESS=1` grants full local access without per-action approval. Model charges may apply.
+> Browsing needs no model. Once Codex is configured, interactive chats and creation previews run with full local access by default. Commands run without per-action approval and model charges may apply. Use only in a trusted environment. Set `EVERBRUSH_ALLOW_FULL_ACCESS=0` to disable execution. Setting it to `1` also enables background agents. See the [first task guide (Chinese)](docs/快速开始.md#首个真实任务).
 
 After setup, open Goals (目标), click **＋** and adapt one of these prompts.
 

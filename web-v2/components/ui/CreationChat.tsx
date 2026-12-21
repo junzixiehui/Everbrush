@@ -1,11 +1,12 @@
 import {OrcaComposer} from './OrcaComposer';
+import {ChatModel,useChatModel} from './ChatModel';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import './creation-chat.css';
 
 type Props<T> = {
   title:string; prompt:string; capability:string;
-  reply:(messages:string[],signal:AbortSignal)=>Promise<T>;
+  reply:(messages:string[],signal:AbortSignal,model?:string)=>Promise<T & {modelUsed?:string}>;
   question:(reply:T)=>string;
   options:(reply:T)=>string[];
   preview:(reply:T)=>ReactNode;
@@ -22,6 +23,8 @@ export function CreationChat<T>(props:Props<T>) {
   const end=useRef<HTMLDivElement>(null);
   const request=useRef<AbortController|null>(null);
   const [lines,setLines]=useState<string[]>([]);
+  const [replyModels,setReplyModels]=useState<(string|undefined)[]>([]);
+  const chatModel=useChatModel();
   const [draft,setDraft]=useState('');
   const [answer,setAnswer]=useState<T>();
   const [error,setError]=useState('');
@@ -38,14 +41,15 @@ export function CreationChat<T>(props:Props<T>) {
     if(!busy) input.current?.focus();
   },[busy,answer,error]);
   async function send(value:string) {
-    if(!value.trim()||busy||saving)return;
+    if(!value.trim()||busy||saving||chatModel.unavailable)return;
     const controller=new AbortController();
     request.current=controller;
     setBusy(true);setError('');setDraft(value);
     const messages=[...lines,value.trim()];
     try {
-      const next=await props.reply(messages,controller.signal);
+      const next=await props.reply(messages,controller.signal,chatModel.selected);
       setLines([...messages,JSON.stringify(next)]);
+      setReplyModels(models=>[...models,next.modelUsed]);
       setAnswer(next);setDraft('');
     } catch(e){setError((e as Error).message)}
     finally{setBusy(false)}
@@ -68,7 +72,8 @@ export function CreationChat<T>(props:Props<T>) {
       {!lines.length&&!busy&&<><h2>{props.prompt}</h2>{props.intro}</>}
       {(lines.length>0||busy)&&<small>小刷子 · {props.capability}</small>}
       {lines.map((line,i)=>i%2===0?<p className="mine" key={i}>{line}</p>:
-        <div key={i}>{props.question(JSON.parse(line))||(i<lines.length-1?'已整理预览':'')}</div>)}
+        <div key={i}>{replyModels[(i-1)/2] && <small>{replyModels[(i-1)/2]}</small>}
+          {props.question(JSON.parse(line))||(i<lines.length-1?'已整理预览':'')}</div>)}
       {busy&&!saving&&<><p className="mine">{draft}</p>正在理解你的描述…</>}
       {answer&&<div hidden={busy}>{props.question(answer)?props.options(answer).map(option=>
         <button key={option} onClick={()=>send(option)}>{option}</button>):props.preview(answer)}</div>}
@@ -80,7 +85,8 @@ export function CreationChat<T>(props:Props<T>) {
         {!props.confirmOnly&&<button onClick={()=>save(false)}>保存草稿</button>}
         <button className="primary" disabled={busy} onClick={()=>save(true)}>{props.confirmLabel||'确认创建'}</button></>}
     </footer>}
-    {!saving&&<OrcaComposer input={input} label={props.prompt} action="发送" context={props.capability}
+    {!saving&&<OrcaComposer input={input} label={props.prompt} action="发送"
+      blocked={chatModel.unavailable} context={<ChatModel model={chatModel} disabled={busy}/>}
       placeholder={answer?'继续补充或修改…':'输入你的想法，或粘贴相关资料…'} disabled={busy} value={draft} max={48000} change={setDraft} send={()=>void send(draft)}
       controls={<label title="附加文本资料">＋<input type="file" aria-label="附加文本资料" accept=".txt,.md,.csv" disabled={busy}
         onChange={async e=>{

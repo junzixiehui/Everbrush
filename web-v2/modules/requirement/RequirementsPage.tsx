@@ -38,8 +38,8 @@ function NewRequirement({directory,save,close}:{directory:RequirementDirectory;s
   const projects=directory.projects.filter(p=>p.active);
   const work=directory.work.filter(w=>!directory.requirements.some(r=>r.workIds.includes(w.id)));
   return <CreationChat<{title:string;scope:string;projectId:string;question:string;options:string[]}> title="新增需求" prompt="想解决什么问题？" capability="本地需求" close={close} confirmOnly
-    reply={async (messages,signal)=>{
-      return postJson('/api/commands/v2/work-preview',{kind:'requirement',messages,projects:projects.map(({id,name})=>({id,name}))},signal);
+    reply={async (messages,signal,model)=>{
+      return postJson('/api/commands/v2/work-preview',{kind:'requirement',messages,model,projects:projects.map(({id,name})=>({id,name}))},signal);
     }} question={v=>v.question} options={v=>v.options}
     preview={({title,scope,projectId})=><form className="chat-review" ref={review} onSubmit={e=>e.preventDefault()}>
       需求名称<input key={title} aria-label="需求名称" name="title" maxLength={200} defaultValue={title}/>
@@ -121,11 +121,15 @@ function RequirementSummary({ requirement, directory, locked, save, edit, resour
   const scope = requirement.scope;
   return <>
     <header className="requirement-detail-heading">
-      <div><h2>{requirement.title}</h2><p>{projectName(requirement.projectId)}
+      <div className="requirement-heading-body">
+        <div className="requirement-title-row">
+          <h2>{requirement.title}</h2>
+          <RequirementPanorama requirement={requirement} refresh={refresh} readError={readError}/>
+        </div>
+        <p>{projectName(requirement.projectId)}
         {requirement.issueTracker && <small className="requirement-sync-time">最近同步 {new Date(requirement.issueTracker.lastReadAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}</small>}
         {requirement.issueTracker && <><span className="requirement-personal-schedule">{requirement.issueTracker.state}</span>
           <small>个人排期 · {hasPersonalRequirementSchedule(requirement.issueTracker) ? '已排期' : '未排期'}</small></>}</p></div>
-      <RequirementPanorama requirement={requirement} refresh={refresh} readError={readError}/>
       <Menu.Root><Menu.Trigger className="requirement-more" disabled={locked} title="更多需求操作" aria-label="更多需求操作">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
       </Menu.Trigger><Menu.Portal><Menu.Content className="field-select-menu" align="end">

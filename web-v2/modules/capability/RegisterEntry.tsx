@@ -45,7 +45,7 @@ export function RegisterEntry({ tab, data, editId, onCreated, employeeId, iconOn
       onClick={()=>setOpen(true)}>{iconOnly?'＋':'＋ '+title}</button>}
       {open && <CreationChat<{question:string;options:string[];[key:string]:string|string[]}> title={title} prompt="希望这位数字员工帮你做什么？" capability="员工登记" confirmOnly
         close={()=>{setOpen(false);onClosed?.()}}
-        reply={(messages,signal)=>postJson('/api/commands/v2/work-preview',{kind:'employee',messages},signal)}
+        reply={(messages,signal,model)=>postJson('/api/commands/v2/work-preview',{kind:'employee',messages,model},signal)}
         question={v=>v.question} options={v=>v.options}
         preview={values=><form className="chat-review" ref={review} onSubmit={e=>e.preventDefault()}>
           {fields.map(([key,label],i)=><div key={key}>{i?label:'姓名'}

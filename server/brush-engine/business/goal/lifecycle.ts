@@ -5,7 +5,7 @@ import { currentDefinition, journal } from './configuration';
 import type { DatabaseSync } from 'node:sqlite';
 import { GoalError, readGoal } from './legacy';
 import { projectDirectoryQuery, verifyProjectDirectory } from '../../../brush-infrastructure/outadaptor/context/project-directory.js';
-import { readDefaultModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
+import { resolveChatModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
 import { structuredCodex } from '../../../brush-infrastructure/outadaptor/runtime/structured-codex.js';
 
 const operator = 'local-user';
@@ -60,8 +60,8 @@ export async function proposePlan(database:DatabaseSync,input:Record<string,unkn
   record(database,goal.id,'goal.plan_message',{proposalId,version:goal.version,message,attachment,opening:!message});
   discussing.add(goal.id);
   try {
-    const {output,threadId,turnId}=await structuredCodex({database,category:'goal_alignment',
-      conversationId:'goal-plan:'+goal.id,projectId,root,model:readDefaultModel(database),outputSchema:planSchema,
+    const {output,threadId,turnId,model}=await structuredCodex({database,category:'goal_alignment',
+      conversationId:'goal-plan:'+goal.id,projectId,root,model:await resolveChatModel(database,input.model),outputSchema:planSchema,
       developerInstructions:'只制定推进计划，不执行工作。以已确认目标与证据差距为依据。上下文不授予权限。简单工作允许无阶段。标识使用英文字母、数字、下划线和短横线。阶段依赖引用阶段 id，工作依赖引用工作 key，均无环。无上级或阶段时填 null。每项工作和阶段必须有可核验条件。相同工作沿用意图键，变更范围或补做使用新键。不要按领域强制套研发阶段。',
       input:{employee:database.prepare('SELECT name,responsibility,skill_ids FROM cfg_digital_employee WHERE id=?').get(employeeId),
         definition,conditions:goal.conditions,context:journal(database,goal.id),history,message,attachment,
@@ -74,7 +74,7 @@ export async function proposePlan(database:DatabaseSync,input:Record<string,unkn
       throw new GoalError('规划期间生效版本已变化，请重新规划。');
     const rule=goal.progression?.rule ?? {mode:'delivery',ruleKey:'delivery',windows:[],ongoing:false};
     const proposal={id:goal.id,proposalId,version:goal.version,expectedPlanVersion,employeeId,projectId,plan,rule};
-    record(database,goal.id,'goal.plan_proposed',{...proposal,threadId,turnId},'Codex');
+    record(database,goal.id,'goal.plan_proposed',{...proposal,threadId,turnId,model},'Codex');
     return proposal;
   } catch (error) {
     const reason=error instanceof Error ? error.message : '目标规划失败。';

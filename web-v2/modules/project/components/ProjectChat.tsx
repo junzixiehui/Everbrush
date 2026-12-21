@@ -5,6 +5,7 @@ import type { ProjectChatSnapshot, ProjectChatTurn } from '../../../../shared/pr
 import type { WorkspaceProject } from '../../../../shared/overview';
 import { api } from '../../../infrastructure/http';
 import { OrcaComposer } from '../../../components/ui/OrcaComposer';
+import { ChatModel, useChatModel } from '../../../components/ui/ChatModel';
 import type { ChatSelection, ChatCatalog } from '../../../../shared/project-chat';
 import './project-chat.css';
 import { ProjectFiles } from './ProjectFiles';
@@ -212,7 +213,8 @@ function Conversation({
   const [stopping, setStopping] = useState(false);
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
-  const request = useRef<{ id: string; message: string; reference: string } | undefined>(undefined);
+  const request = useRef<{ id: string; message: string; reference: string; model?: string } | undefined>(undefined);
+  const chatModel = useChatModel('project:' + project.id + ':' + params);
   const [copied, copy] = useState('');
   const shown = useRef(visible);
   useEffect(() => {
@@ -301,9 +303,9 @@ function Conversation({
     event.preventDefault();
     const message = draft.trim(),
       path = reference.trim();
-    if (locked || !catalog || confirm || activeId || !message || !project.path || !snapshot) return;
-    if (request.current?.message !== message || request.current?.reference !== path)
-      request.current = { id: crypto.randomUUID(), message, reference: path };
+    if (locked || !catalog || confirm || activeId || !message || !project.path || !snapshot || chatModel.unavailable) return;
+    if (request.current?.message !== message || request.current?.reference !== path || request.current?.model !== chatModel.selected)
+      request.current = { id: crypto.randomUUID(), message, reference: path, model: chatModel.selected };
     setBusy(true);
     setError('');
     try {
@@ -314,6 +316,7 @@ function Conversation({
           selection: pick,
           workId,
           requestId: request.current.id,
+          model: request.current.model,
           message,
           ...(path ? { reference: path } : {}),
         }),
@@ -396,6 +399,7 @@ function Conversation({
                   )}
                   {turn.answer && (
                     <div className="project-chat-answer">
+                      {turn.model && <small>{turn.model}</small>}
                       <MarkdownContent
                         components={{
                           img: ({ alt }) => <span>{alt}</span>,
@@ -489,7 +493,7 @@ function Conversation({
               change={setDraft}
               send={() => form.current?.requestSubmit()}
               disabled={busy || confirm}
-              blocked={activeId ? stopping : !catalog || !snapshot || workflowBusy}
+              blocked={activeId ? stopping : !catalog || !snapshot || workflowBusy || chatModel.unavailable}
               stop={activeId ? () => void stop() : undefined}
               shortcut={
                 locked
@@ -498,7 +502,7 @@ function Conversation({
                       expand(symbol === '@' ? '员工' : '能力');
                     }
               }
-              context={snapshot?.model || 'Codex'}
+              context={<ChatModel model={chatModel} disabled={locked || confirm}/>}
               controls={
                 <>
                   <button

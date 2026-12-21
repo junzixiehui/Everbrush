@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { currentDefinition, journal } from './configuration';
 import { GoalError, readGoal } from './legacy';
 import { projectDirectoryQuery, verifyProjectDirectory } from '../../../brush-infrastructure/outadaptor/context/project-directory.js';
-import { readDefaultModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
+import { resolveChatModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
 import { structuredCodex } from '../../../brush-infrastructure/outadaptor/runtime/structured-codex.js';
 import { transaction } from '../../../brush-infrastructure/persistence/sqlite/transaction';
 import { localProfile } from '../../../../shared/navigation.js';
@@ -70,7 +70,7 @@ export async function planOutline(db:DatabaseSync,request:Record<string,unknown>
   if (input.feedback.length>2000 || (outline?.id??null)!==(request.previous??null))
     throw new GoalError('请刷新规划并核对调整意见。');
   if (running.has(id)) throw new GoalError('员工正在规划，请稍候刷新。');
-  const proposalId=randomUUID(),model=readDefaultModel(db),conversationId='goal-outline:'+employeeId+':'+proposalId;
+  const proposalId=randomUUID(),model=await resolveChatModel(db,request.model),conversationId='goal-outline:'+employeeId+':'+proposalId;
   const {content,skill}=loadBuiltinSkill('goal-planning');
   const developerInstructions=content+'\n以主责员工身份规划。周期履约型只规划一个周期内可重复的步骤，不按日期重复拆阶段。标明需要用户决定的节点、前置条件及退回后的处理。';
   running.add(id);

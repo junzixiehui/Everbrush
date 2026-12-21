@@ -18,6 +18,7 @@ interface PanoramaProps<T extends PanoramaNode> {
   currentIds: string[];
   initialId?: string;
   canvasLabel: string;
+  locateInCanvas?: boolean;
   onRefresh: () => void;
   renderDetails?: (node: T) => ReactNode;
   drawer?: { label: string; available?: (node: T) => boolean; render: (node: T) => ReactNode };
@@ -77,7 +78,7 @@ function PanoramaDetails<T extends PanoramaNode>({ node, index, count, navigatio
 
 /** Key by the business record, not its polling revision. Browsing never executes a command. */
 export function Panorama<T extends PanoramaNode>({
-  ref, graph, currentIds, initialId, canvasLabel, onRefresh, renderDetails, drawer, detailFooter,
+  ref, graph, currentIds, initialId, canvasLabel, locateInCanvas, onRefresh, renderDetails, drawer, detailFooter,
 }: PanoramaProps<T>) {
   const layout = useMemo(() => arrange(graph), [graph]);
   const [selection, setSelection] = useState(initialId);
@@ -105,15 +106,18 @@ export function Panorama<T extends PanoramaNode>({
   if (!node) return null;
   const isCurrent = running.length ? running.some(p => p.node.id === selected) : currentIds.includes(node.id);
   const locateLabel = running.length ? '定位执行中' : '定位当前步骤';
+  const locateButton = <button type="button" className="ui-icon-action panorama-tool" title={locateLabel}
+    aria-label={locateLabel} onClick={() => {
+      const activeIndex = running.findIndex(p => p.node.id === selected);
+      locate(running.length > 1 ? running[(activeIndex + 1) % running.length].node.id : undefined);
+    }}><Icon name="target" /></button>;
   return <>
     <section className="panorama-progress" aria-label="实际推进与节点浏览">
       <div><span className="panorama-live-dot" /><strong>{isCurrent ? '当前' : '浏览'}：{node.title}</strong>
         <span>{index + 1} / {positions.length}</span></div>
-      <div><button type="button" className="quiet" title={locateLabel} onClick={() => {
-          const index = running.findIndex(p => p.node.id === selected);
-          locate(running.length > 1 ? running[(index + 1) % running.length].node.id : undefined);
-        }}>{locateLabel}</button>
-        <button type="button" className="ui-icon-action" title="刷新全景" aria-label="刷新全景" onClick={onRefresh}><Icon name="refresh" /></button>
+      <div>
+        {!locateInCanvas && locateButton}
+        <button type="button" className="ui-icon-action panorama-tool" title="刷新全景" aria-label="刷新全景" onClick={onRefresh}><Icon name="refresh" /></button>
         <button className="quiet" title="浏览上一个节点，不执行操作" disabled={index <= 0} onClick={() => locate(positions[index - 1].node.id)}>上一步</button>
         <button className="button" title="浏览下一个节点，不执行操作" disabled={index >= positions.length - 1} onClick={() => locate(positions[index + 1].node.id)}>下一步</button>
       </div>
@@ -121,6 +125,7 @@ export function Panorama<T extends PanoramaNode>({
     <div className="live-panorama-layout" data-panorama="page">
       <PanoramaCanvas folded={layout.folded} positions={positions} edges={graph.edges} currentIds={currentIds} selected={node.id}
         label={canvasLabel} centerRequest={centerRequest}
+        headingAction={locateInCanvas && locateButton}
         choose={choose} expand={drawer && ((id, trigger) => {
           const target = graph.nodes.find(item => item.id === id);
           if (!target || drawer.available?.(target) === false) return;

@@ -97,3 +97,6 @@ body.now-graph{background:#fff;--edge:#e6e7ea;--panel:white;--violet:#5359cb;--t
   #cards.list .card-remove{top:50%;transform:translateY(-50%)}
 }
 @media(max-width:620px){.attention-card .card-remove{right:7px;top:14px}}
+.triage-model{color:var(--soft);font-size:12px}
+.triage-model summary{width:fit-content;cursor:pointer}
+.triage-model>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

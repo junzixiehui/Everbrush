@@ -12,7 +12,7 @@ export function conversationalCodex({ database, projectId, conversationId, ...re
 }
 
 async function runStructuredCodex(dispatch, { root, model, developerInstructions, userPrompt, input, outputSchema, timeoutMs = 90000,
-  onTurnStarted, onEvent, onTurnFinished, enableShell = false, plainText = false, signal, image = undefined }) {
+  onTurnStarted, onEvent, onTurnFinished, interactiveChat = false, enableShell = interactiveChat, plainText = false, signal, image = undefined }) {
   let resolveTurn, rejectTurn, threadId, turnId, timeout;
   const earlyCompletions = new Map();
   let awaitingStartReply = false;
@@ -24,7 +24,7 @@ async function runStructuredCodex(dispatch, { root, model, developerInstructions
       if (turnId && params.turn?.id === turnId) resolveTurn(params.turn);
       else if (awaitingStartReply && params.turn?.id && earlyCompletions.size < 32) earlyCompletions.set(params.turn.id, params.turn);
     }
-  }, rejectTurn, enableShell, false, dispatch.category==='public_research');
+  }, rejectTurn, enableShell, false, dispatch.category==='public_research', interactiveChat);
   const interrupt = () => {
     if (threadId && turnId) client.request('turn/interrupt', { threadId, turnId }).catch(rejectTurn);
   };

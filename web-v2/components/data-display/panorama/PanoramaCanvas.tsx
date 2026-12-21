@@ -5,6 +5,7 @@ import type { arrange, PanoramaEdge, PanoramaNode } from './graph';
 
 type Positions = NonNullable<ReturnType<typeof arrange>['positions']>;
 interface CanvasProps {
+  headingAction?: React.ReactNode;
   positions: Positions;
   folded?: boolean;
   definition?: { columns: number; tools: React.ReactNode };
@@ -132,7 +133,7 @@ function useViewport(positions: Positions, selected: string, centerRequest: numb
 }
 
 export function PanoramaCanvas({ definition, folded, positions, edges, currentIds, selected, centerRequest, label,
-  choose, expand }: CanvasProps) {
+  choose, expand, headingAction }: CanvasProps) {
   const [zoom, setZoom] = useState(1);
   const nodes = useFlowNodes(positions, currentIds, selected, folded, definition?.columns);
   const connections = useMemo(() => {
@@ -168,7 +169,10 @@ export function PanoramaCanvas({ definition, folded, positions, edges, currentId
     </ReactFlow>
   </div>;
   return <section className="panorama-canvas-panel" aria-label={label}>
-    <div className="panorama-canvas-heading">{definition ? <><span>{positions.length} 个步骤</span>{definition.tools}</> : <span>这件事如何推进</span>}</div>
+    <div className="panorama-canvas-heading">
+      {definition ? <><span>{positions.length} 个步骤</span>{definition.tools}</> : <span>这件事如何推进</span>}
+      {headingAction}
+    </div>
     {surface}
     <footer className="panorama-canvas-footer">
       {!definition && <div><span className="pn-line" />已推进<span className="pn-line pending" />尚未推进</div>}

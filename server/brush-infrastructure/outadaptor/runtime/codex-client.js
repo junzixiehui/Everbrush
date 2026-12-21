@@ -16,17 +16,19 @@ function disabledServers(home) {
   const names = [...config.matchAll(/^\s*\[mcp_servers\.["']?([\w-]+)["']?\]/gm)].map(match => match[1]);
   return names.flatMap(name => ['-c', 'mcp_servers.' + name + '.enabled=false']);
 }
-export function requireAgentConsent(method) {
+export function requireAgentConsent(method, interactiveChat = false) {
+  if (interactiveChat && process.env.EVERBRUSH_ALLOW_FULL_ACCESS === undefined) return;
   if (['thread/start','thread/resume','thread/fork','turn/start','turn/steer','review/start'].includes(method)
       && process.env.EVERBRUSH_ALLOW_FULL_ACCESS !== '1') {
-    throw Error('Agent 执行默认关闭。仅在可信项目中确认完整权限风险后，设置 EVERBRUSH_ALLOW_FULL_ACCESS=1 并重启。');
+    throw Error('当前执行未启用。仅在可信项目中确认完整权限风险后，设置 EVERBRUSH_ALLOW_FULL_ACCESS=1 并重启。');
   }
 }
 export class CodexClient {
   sequence = 0;
   pending = new Map();
   closed = false;
-  constructor(onMessage, onFailure, allowLocalReads = false, readPersonalHistory = false, publicSearch = false) {
+  constructor(onMessage, onFailure, allowLocalReads = false, readPersonalHistory = false, publicSearch = false, interactiveChat = false) {
+    this.interactiveChat = interactiveChat;
     this.onMessage = onMessage;
     this.onFailure = onFailure;
     const disabled = ['plugins', 'apps', 'hooks', 'multi_agent', 'browser_use', 'computer_use'];
@@ -78,7 +80,7 @@ export class CodexClient {
     this.child.stdin.write(JSON.stringify(message) + '\n');
   }
   request(method, params) {
-    requireAgentConsent(method);
+    requireAgentConsent(method, this.interactiveChat);
     const id = ++this.sequence;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`RPC timeout: ${method}`)); }, RPC_TIMEOUT_MS);

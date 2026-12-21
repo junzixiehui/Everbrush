@@ -138,3 +138,5 @@
   outline: 2px solid var(--accent, #5359cb);
 }
 
+.orca-input .orca-model-trigger{max-width:100%;border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;padding:4px 6px;border-radius:6px}
+.orca-input .orca-model-trigger:hover,.orca-input .orca-model-trigger:focus-visible{background:var(--hover);color:var(--accent)}

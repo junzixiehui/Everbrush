@@ -17,7 +17,7 @@ export function TaskPanoramaDialog({ inputId, title }: { inputId: string; title:
         </header>
         <div className="task-panorama-body" data-detail-scroll>
           {error && <p role="alert">{error} <button className="quiet" onClick={refresh}>重新读取</button></p>}
-          {value ? <ExecutionPanoramaContent view={value} refresh={refresh} /> : !error && <p role="status">正在读取全景任务…</p>}
+          {value ? <ExecutionPanoramaContent locateInCanvas view={value} refresh={refresh} /> : !error && <p role="status">正在读取全景任务…</p>}
         </div>
       </Dialog.Content>
     </Dialog.Portal>

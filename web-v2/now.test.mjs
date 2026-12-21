@@ -7,6 +7,18 @@ import {once} from 'node:events';
 import {frontend} from './server.mjs';
 
 const command=runInNewContext(readFileSync(new URL('commands.js',import.meta.url),'utf8')+'\nbuildCommand',{crypto});
+test('只有等待人工处理的信号可以关闭，提交原信号编号',()=>{
+  const raw={id:crypto.randomUUID(),routing_outcome:'human',status:'needs_input'};
+  const close=()=>command({kind:'signal',raw},'close-signal',{});
+  const [path,body]=close();
+  assert.equal(path,'dismiss-signal');
+  assert.equal(body.signalId,raw.id);
+  raw.status='linked';
+  assert.throws(close,/状态已变化/);
+  raw.status='needs_input';
+  raw.routing_outcome='technical';
+  assert.throws(close,/状态已变化/);
+});
 test('验收与退回携带交付版本，重试复用原操作标识',()=>{
   const row={kind:'execution',raw:{kind:'acceptance',work:{id:'work',revision:7,delivery:{version:2}}}};
   const submit=()=>command(row,'submit',{content:'通过'})[1];

@@ -5,7 +5,7 @@ import { dailyWindows } from '../../../brush-domain/goal/achievement';
 import { publicTopic } from '../../../brush-infrastructure/outadaptor/context/public-research';
 import type { DatabaseSync } from 'node:sqlite';
 import { GoalError } from './legacy';
-import { readDefaultModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
+import { resolveChatModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
 import { structuredCodex } from '../../../brush-infrastructure/outadaptor/runtime/structured-codex.js';
 import { transaction } from '../../../brush-infrastructure/persistence/sqlite/transaction';
 import { loadBuiltinSkill } from '../../../brush-infrastructure/skills/load';
@@ -82,7 +82,7 @@ export async function planStage(db:DatabaseSync,request:Record<string,unknown>) 
   if(pending.has(id)) throw new GoalError('正在拆解第一阶段，请稍候。');
   const {content,skill}=loadBuiltinSkill('stage-planning');
   const developerInstructions=content+'\n当前阶段指定的 skillId 要用于对应工作。decision 指产出之后由本人选择或验收，不能提前提问或代为决定。需要本人决定时将本阶段汇总成唯一末项工作交付。';
-  const model=readDefaultModel(db),key=randomUUID(),conversationId='stage-planning:'+employeeId+':'+key;
+  const model=await resolveChatModel(db,request.model),key=randomUUID(),conversationId='stage-planning:'+employeeId+':'+key;
   pending.add(id);
   try {
     const receipt=await structuredCodex({database:db,category:'stage_planning',conversationId,projectId,root,model,

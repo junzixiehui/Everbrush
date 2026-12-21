@@ -16,13 +16,13 @@ export type GoalDetail = {
   pendingDocuments?: {run_id:string;period_key:string;body:string;verdict:string|null}[];
   deliveries?: {work_id:string;period_key:string;decided_at:number}[];
   previousDeliveries?: {work_id:string;period_key:string;decided_at:number;plan_version:number}[];
-  stageDraft?:{threadId:string;stage:number;title:string;items:{number:number;name:string;description:string;
+  stageDraft?:{threadId:string;model?:string;stage:number;title:string;items:{number:number;name:string;description:string;
     instruction?:string;questions?:{question:string;options:string[];reason:string}[];
     dependencies:number[];method:string;skillId:string|null;workflowId:string|null;reason:string;
     output:string;acceptance:string;documents:string[]}[]}|null;
-  outline?:{id:string;preview?:boolean;confirmed?:boolean;employeeName:string;result:{
+  outline?:{id:string;model?:string;preview?:boolean;confirmed?:boolean;employeeName:string;result:{
     stages?:{name:string;description:string;completion:string}[]}} | null;
-  assessment?:{assessmentId:string;
+  assessment?:{assessmentId:string;model?:string;
     acquisition?:{employee:{name:string};read:number;selected:number;candidates:number;warnings:string[];
       sources:{ref:string;title:string;url:string}[]}; promptVersion?:number;match?:string;round?:number;history?:{question:string;answer:string}[]; result:{
     status?:'clarify'|'review'|'verify';factGaps?:{fact:string;source:string;reason:string}[];checks?:Record<string,{met:boolean;evidence:string}>;
@@ -35,7 +35,7 @@ export type GoalDetail = {
   candidates: Candidate[]; evidence: Evidence[]; history: History[]; context: GoalContextReference[];
   operations: { sequence: number; actor: string; action: string; occurred_at: number; detail: {
     version?: number; proposalId?: string; criterionId?: string; message?: string; reason?: string;
-    attachment?: string; opening?: boolean; threadId?: string;
+    attachment?: string; opening?: boolean; threadId?: string; model?: string;
     plan?:GoalPlanDisplay; expectedPlanVersion?:number; employeeId?:string; rule?:{mode:string};
     proposal?: { reply: string; title: string; requirement: string; verification: string; plan?:string; stage?:import('../../../shared/work-stage').StagePlan };
     before?: GoalRevision; after?: GoalRevision;

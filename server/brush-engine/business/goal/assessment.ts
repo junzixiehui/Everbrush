@@ -4,7 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { currentDefinition, journal } from './configuration';
 import { GoalError, readGoal } from './legacy';
-import { readDefaultModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
+import { resolveChatModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
 import { structuredCodex } from '../../../brush-infrastructure/outadaptor/runtime/structured-codex.js';
 import { transaction } from '../../../brush-infrastructure/persistence/sqlite/transaction';
 import { localProfile } from '../../../../shared/navigation.js';
@@ -166,7 +166,7 @@ export async function assessGoal(db:DatabaseSync,request:Record<string,unknown>,
   };
   const projectId=definition.subjectType==='project' ? definition.subjectId : undefined;
   const conversationId='goal-assessment:'+assessmentId;
-  const model=readDefaultModel(db);
+  const model=await resolveChatModel(db,request.model);
   inFlight.add(id);
   try {
     const guard=()=>{

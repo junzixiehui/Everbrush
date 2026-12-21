@@ -7,6 +7,7 @@ import type { V2Storage } from '../../../brush-infrastructure/persistence/sqlite
 import { observe, issueList, employeeHealth } from '../../../brush-engine/evolution/inspection';
 import { dispatchIssue, linkedWork } from '../../../brush-engine/evolution/dispatch';
 import { matchEvolution } from '../../../brush-engine/evolution/matching';
+import { resolveChatModel } from '../../../brush-infrastructure/outadaptor/runtime/runtime-settings';
 import {issueChanges,recordChange} from '../../../brush-application/usecase/evolution/release';
 
 const employeeIds=['self-evolution','product-evolution'];
@@ -73,7 +74,7 @@ export function confirmEvolution(db:DatabaseSync,storage:V2Storage,root:string,i
   return saveAction(storage,id,'start',issueId,encoded,workId);
 }
 
-export function discussEvolution(db:DatabaseSync,storage:V2Storage,root:string,input:Record<string,unknown>) {
+export function discussEvolution(db:DatabaseSync,storage:V2Storage,root:string,input:Record<string,unknown>,model?:string) {
   const id=requestKey(input.requestId),issueId=text(input.issueId,120),message=text(input.message,1800),encoded=canonicalize(input);
   const previous=priorAction(storage,id,encoded);
   if(previous)return {issueId:previous.issue_id,workId:previous.work_id};
@@ -84,7 +85,7 @@ export function discussEvolution(db:DatabaseSync,storage:V2Storage,root:string,i
   const history=linkedWork(db,issueId);
   const context=conversation.reverse().map(row=>({message:JSON.parse(String(row.input_json)).message,
     result:String(history.find(work=>work.workId===row.work_id)?.result||'未形成回复').slice(0,1800)}));
-  const workId=dispatchIssue(db,storage,root,issueId,'analyze',JSON.stringify({history:context,message}),undefined,id);
+  const workId=dispatchIssue(db,storage,root,issueId,'analyze',JSON.stringify({history:context,message}),undefined,id,model);
   return saveAction(storage,id,'discuss',issueId,encoded,workId);
 }
 
@@ -141,10 +142,10 @@ export function registerEvolutionWorkbench(app:Hono,db:DatabaseSync,storage:V2St
   for(const [route,command] of Object.entries({change:(input:Record<string,unknown>)=>recordChange(db,input),
     preview:(input:Record<string,unknown>)=>previewEvolution(db,storage,input),
     confirm:(input:Record<string,unknown>)=>confirmEvolution(db,storage,root,input),
-    discuss:(input:Record<string,unknown>)=>discussEvolution(db,storage,root,input),
+    discuss:async (input:Record<string,unknown>)=>discussEvolution(db,storage,root,input,await resolveChatModel(db,input.model)),
     decide:(input:Record<string,unknown>)=>decideEvolution(db,storage,root,input)})) {
     app.post('/api/commands/evolution-'+route,async context=>{
-      try{const input=await context.req.json();if(!input||Array.isArray(input)||typeof input!=='object')throw Error('输入无效');return context.json(command(input),202);}
+      try{const input=await context.req.json();if(!input||Array.isArray(input)||typeof input!=='object')throw Error('输入无效');return context.json(await command(input),202);}
       catch(error){return context.json({message:(error as Error).message},409);}
     });
   }

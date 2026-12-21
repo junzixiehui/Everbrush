@@ -8,6 +8,9 @@ import type { V2Storage } from '../../brush-infrastructure/persistence/sqlite/st
 export function linkedWork(db: DatabaseSync, issueId: string) {
   return db.prepare(`SELECT w.id AS workId,r.id AS runId,a.employee_id AS employeeId,
     w.status AS workStatus,d.status AS executionStatus,d.error,d.result_json AS result,
+    (SELECT usage.model FROM log_model_usage usage JOIN run_agent_invocation inv ON inv.id=usage.invocation_id
+       JOIN run_session sess ON sess.id=inv.session_id WHERE sess.channel='agent' AND sess.work_item_id=w.id
+       AND usage.model IS NOT NULL ORDER BY inv.rowid DESC LIMIT 1) AS model,
     json_extract(s.manifest_json,'$.evolutionTask.phase') AS phase,
     json_extract(s.manifest_json,'$.evolutionTask.repeat') AS repeat,
     json_extract(s.manifest_json,'$.evolutionTask.baseline') AS baseline,
@@ -28,7 +31,7 @@ export function linkedWork(db: DatabaseSync, issueId: string) {
 }
 
 export function dispatchIssue(db:DatabaseSync, storage:V2Storage, root:string, issueId:string,
-  phase:'implement'|'verify'|'analyze', directive:string, repairOf?:string, requestedWorkId?:string) {
+  phase:'implement'|'verify'|'analyze', directive:string, repairOf?:string, requestedWorkId?:string, model?:string) {
   const issue = storage.withDatabase(v2=>v2.prepare('SELECT * FROM biz_evolution_issue WHERE id=?').get(issueId));
   if (!issue || issue.project_id !== 'everbrush') throw Error('仅允许本项目已登记的问题。');
   const employee = evolutionEmployee(db,root,storage,String(issue.owner));
@@ -72,7 +75,7 @@ export function dispatchIssue(db:DatabaseSync, storage:V2Storage, root:string, i
         VALUES (?,?,?,?,'evolution','local-user','pending',?)`)
         .run(workId,projectId,(phase==='verify'?'复验 · ':'')+String(issue.title).slice(0,110),description,Date.now());
       queueProjectDelegation(db,workId,projectId,description,'local-user',undefined,
-        {evolutionTask:{issueId,criteria,employee:assignee,phase,baseline:implementation?.workId,repeat,repairOf,supplement}});
+        {evolutionTask:{issueId,criteria,employee:assignee,phase,baseline:implementation?.workId,repeat,repairOf,supplement,model}});
     }
     if(phase==='implement' && !db.prepare('SELECT 1 FROM biz_improvement_proposal WHERE work_item_id=?').get(workId)){
       const kind=String(issue.category);

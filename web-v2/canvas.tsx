@@ -32,7 +32,7 @@ function Graph(){
   const current=view.handover?.steps.find(s=>s.status==='checking')?.key??
     view.jobs.find(j=>['running','unknown','failed','waiting','blocked'].includes(j.status))?.id??
     (view.work&&['awaiting_acceptance','completed'].includes(view.work.status)?'review':view.jobs.find(j=>j.status==='queued')?.id??'signal');
-  return <Panorama graph={graph} currentIds={[current]} onRefresh={refresh} canvasLabel="执行全景画布"
+  return <Panorama locateInCanvas graph={graph} currentIds={[current]} onRefresh={refresh} canvasLabel="执行全景画布"
     renderDetails={node=>{
       const job=view.jobs.find(j=>j.id===node.id);
       const result=JSON.parse(job?.result_json||'null');

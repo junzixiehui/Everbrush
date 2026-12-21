@@ -23,7 +23,7 @@
 
 ## 安装与启动
 
-[下载 EverBrush 源码 ZIP](https://github.com/junzixiehui/Everbrush/archive/refs/heads/main.zip)，解压后用 **Codex 或 Claude Code** 打开有 `package.json` 的文件夹。复制这句话给它。
+用 **Codex 或 Claude Code** 打开 EverBrush 项目文件夹，把下面这句话发给它。
 
 ```text
 请按 README 安装并启动小刷子，检查数据库和网页，打开工作台。先保持 AI 任务执行和个人会话读取关闭。
@@ -66,7 +66,7 @@
 ### 创建第一个目标
 
 > [!IMPORTANT]
-> 打开工作台不需要模型。要让内置助手执行任务，先读[首个真实任务](docs/快速开始.md#首个真实任务)。执行默认关闭。仅在可信隔离环境中配置本机 Codex、模型和登录目录。启用 `EVERBRUSH_ALLOW_FULL_ACCESS=1` 会授予完整本机权限，操作无需逐次批准，并可能产生模型费用。
+> 打开工作台不需要模型。配置 Codex 后，用户发起的聊天和创建预览默认使用完整本机权限，命令无需逐次批准，可能产生模型费用。仅在可信环境中使用。设置 `EVERBRUSH_ALLOW_FULL_ACCESS=0` 可关闭模型执行，设为 `1` 也会启用后台 Agent。详见[首个真实任务](docs/快速开始.md#首个真实任务)。
 
 配置完成后，打开「目标 → ＋」，选择一条发给小刷子。下面是可修改的目标范例。
 

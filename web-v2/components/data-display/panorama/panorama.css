@@ -11,6 +11,14 @@
 .panorama-canvas-panel { min-width: 0; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: var(--panel); }
 .panorama-canvas-heading,.panorama-canvas-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 15px; font-size: 12px; color: var(--muted); background: var(--panel); }
 .panorama-canvas-heading { border-bottom: 1px solid var(--edge); }
+.panorama-progress button.panorama-tool, .panorama-canvas-heading button.panorama-tool {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; min-height: 34px;
+  padding: 0; border: none; border-radius: 7px; color: var(--muted); background: transparent; cursor: pointer;
+}
+.panorama-canvas-heading button.panorama-tool { margin: -7px -7px -7px 0; }
+.panorama-tool > span, .panorama-tool .signal-icon { display: block; width: 18px; height: 18px; }
+button.panorama-tool:hover { color: var(--violet, #5359cb); background: #f1f2fb; }
+button.panorama-tool:focus-visible { outline: 2px solid var(--violet, #5359cb); outline-offset: 1px; }
 .panorama-canvas-heading .quiet,.panorama-canvas-footer .quiet { font-size: 12px; border: 0; padding: 4px 8px; background: transparent; }
 .live-panorama-canvas { height: 650px; background: #f3f2f7; }
 .live-panorama-canvas .react-flow { color-scheme: light; --xy-background-color: #f3f2f7; --xy-node-color: #252337; }

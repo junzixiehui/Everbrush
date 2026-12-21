@@ -5,6 +5,20 @@ import { pathToFileURL } from 'node:url';
 export const externalActions = new Set(['schedule', 'submitTest', 'preRelease', 'integration']);
 const previews = new Map<string, { key: string; expires: number }>();
 
+export async function readBackRequirement(projectId: string, requirementId: string): Promise<string> {
+  const file = process.env.EVERBRUSH_REQUIREMENT_EXTENSION;
+  if (!file || !isAbsolute(file) || !projectId || !requirementId) return '';
+  try {
+    const { default: provider } = await import(pathToFileURL(file).href);
+    if (provider?.projectId !== projectId || typeof provider.readBack !== 'function') return '';
+    const summary = await provider.readBack(Object.freeze({ projectId, requirementId }));
+    if (typeof summary !== 'string' || !summary.trim() || summary.length > 4000) throw Error();
+    return '\n\n最新记录\n' + summary.trim();
+  } catch {
+    return '\n\n未能回读关联需求，请核对扩展配置和访问权限，不要重复提交操作。';
+  }
+}
+
 export async function prepareExtension(request: { id: string; projectId: string; requirementId: string; action: string }, approval?: string) {
   const file = process.env.EVERBRUSH_REQUIREMENT_EXTENSION;
   if (!file || !isAbsolute(file) || !externalActions.has(request.action)) throw Error('请先配置本地需求扩展。');

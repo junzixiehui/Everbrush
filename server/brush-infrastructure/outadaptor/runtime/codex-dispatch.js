@@ -86,10 +86,13 @@ class CodexDispatch {
     const configuration = { cwd, model, sandbox: fullAccessSandbox, approvalPolicy };
     const { started, replacement } = await this.openThread(client, configuration, binding);
     const resumed = !!binding && !replacement;
-    if (started.cwd !== options.cwd || started.model !== options.model ||
+    if (started.model !== options.model) {
+      throw new Error(`所选模型 ${options.model} 不可用，请重新选择模型。`);
+    }
+    if (started.cwd !== options.cwd ||
         started.approvalPolicy !== approvalPolicy || started.sandbox?.type !== fullAccessPolicy.type ||
         (resumed && started.thread.id !== binding.thread_id)) {
-      throw new Error(`Codex 返回的线程、模型、目录或权限不匹配（${scope} / ${week}）`);
+      throw new Error(`Codex 返回的线程、目录或权限不匹配（${scope} / ${week}）`);
     }
     if (['active', 'systemError'].includes(started.thread.status?.type)) {
       throw new Error(`Codex 会话无法接受新轮次（${scope} / ${started.thread.id} / ${started.thread.status.type}）`);

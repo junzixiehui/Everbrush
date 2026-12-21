@@ -10,6 +10,21 @@ import {createApplication} from '../server/brush-adaptor/api/http.ts';
 import {openDatabase} from '../server/brush-infrastructure/persistence/database.js';
 import {testRoot} from '../server/brush-starter/tests/paths.js';
 import {frontend, port} from './server.mjs';
+import {readBackRequirement} from '../server/brush-adaptor/api/requirement/extensions.ts';
+
+test('需求回读没有扩展时不影响聊天，扩展加载失败时给出恢复提示',async()=>{
+  const key='EVERBRUSH_REQUIREMENT_EXTENSION';
+  const previous=process.env[key];
+  try {
+    delete process.env[key];
+    assert.equal(await readBackRequirement('project','requirement'),'');
+    process.env[key]=join(testRoot,randomUUID()+'.mjs');
+    assert.match(await readBackRequirement('project','requirement'),/不要重复提交/);
+  } finally {
+    if(previous===undefined)delete process.env[key];
+    else process.env[key]=previous;
+  }
+});
 
 test('需求独立入口加载画布平移与连线样式', async () => {
   const result = await build({
@@ -77,6 +92,8 @@ test('二版需求通过本机代理验证版本冲突、文档、归档和删�
   assert.equal(workspace.documents.length,1);
   assert.equal(workspace.documents[0].content,doc.content);
   assert.equal((await call(url+'/'+id+'/chat',{id:randomUUID(),message:''})).status,400);
+  const chat=await call(url+'/'+id+'/chat',{id:randomUUID(),action:'chat',message:'核对当前需求',model:null});
+  assert.match(chat.data.error.message,/所选模型不可用/);
   const retired = await call(url+'/'+id+'/chat',{id:randomUUID(),action:'release',message:'检查已移除的快捷操作'});
   assert.equal(retired.status,400);
   assert.match(retired.data.error.message,/不支持此需求操作/);

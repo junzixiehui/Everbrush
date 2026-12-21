@@ -1,6 +1,7 @@
 import { useState, type Ref } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '../../components/icons/Icon';
+import {ChatModel,useChatModel} from '../../components/ui/ChatModel';
 import type { GoalDetail, RunCommand } from './types';
 import './conversation.css';
 import { StageDocument } from './StageDocument';
@@ -12,6 +13,11 @@ export function GoalAssessment({detail,run,busy,error,closeRef}:{
   detail:GoalDetail;run:RunCommand;busy:boolean;error:string;closeRef?:Ref<HTMLButtonElement>;
 }) {
   const [open,setOpen]=useState(false);
+  const chatModel=useChatModel('goal-assessment:'+detail.goal.id);
+  function analyze(action:'assess'|'plan-outline'|'plan-stage', input:Record<string,unknown>={}) {
+    if (chatModel.unavailable) return Promise.resolve(false);
+    return run(action,{...input,model:chatModel.selected});
+  }
   const [draft,setDraft]=useState<Record<number,Answer>>({});
   const assessment=detail.assessment;
   const result=assessment?.result;
@@ -25,15 +31,15 @@ export function GoalAssessment({detail,run,busy,error,closeRef}:{
     if (!assessment) return;
     const previous=assessment.assessmentId;
     if (result?.status==='verify') {
-      await run('assess',{previous});
+      await analyze('assess',{previous});
       return;
     }
     if (review && revision.trim()) {
-      if (await run('assess',{previous,feedback:revision})) setRevision('');
+      if (await analyze('assess',{previous,feedback:revision})) setRevision('');
       return;
     }
     if (!answered && !(await run('answer-assessment',{assessmentId:previous,answers,confirm:review}))) return;
-    if (!review && await run('assess',{previous})) setDraft({});
+    if (!review && await analyze('assess',{previous})) setDraft({});
   }
   const [feedback,setFeedback]=useState('');
   const [editing,setEditing]=useState(false);
@@ -42,7 +48,7 @@ export function GoalAssessment({detail,run,busy,error,closeRef}:{
   const stage=detail.stageDraft;
   const [trial,setTrial]=useState<Record<string,string>>({});
   function generate(regenerate=false) {
-    return run('plan-outline',{assessmentId:assessment?.assessmentId,previous:outline?.id,preview:result?.status==='clarify',
+    return analyze('plan-outline',{assessmentId:assessment?.assessmentId,previous:outline?.id,preview:result?.status==='clarify',
       regenerate:regenerate || !!(outline && !plan),feedback:regenerate?'':feedback});
   }
   const answers=result?.questions.map((_,index)=>draft[index]) ?? [];
@@ -53,7 +59,7 @@ export function GoalAssessment({detail,run,busy,error,closeRef}:{
   return <Dialog.Root open={open} onOpenChange={visible=>{
     setOpen(visible);
     if (!visible) setTrial({});
-    if (visible && !assessment && !busy) void run('assess');
+    if (visible && !assessment && !busy) void analyze('assess');
   }}>
     <Dialog.Trigger>{stage?'查看工作明细':outline?'查看规划详情':assessment?'查看研判详情':'开始研判'}</Dialog.Trigger>
     <Dialog.Portal>
@@ -143,8 +149,12 @@ export function GoalAssessment({detail,run,busy,error,closeRef}:{
         </div>
         <footer>
           {error && <p role="alert">{error}</p>}
+          <div className="goal-chat-bar">
+            {(stage?.model ?? (plan ? outline?.model : assessment?.model)) && <small>本次回复 · {stage?.model ?? (plan ? outline?.model : assessment?.model)}</small>}
+            <ChatModel model={chatModel} disabled={busy}/>
+          </div>
           {stage ? <small>现在不用确认。关闭工作预览会清空试选，不会派发任务。</small> : plan ? <div className="goal-chat-bar">
-            {outline?.confirmed && <button className="goal-advance" disabled={busy} onClick={()=>void run('plan-stage',{
+            {outline?.confirmed && <button className="goal-advance" disabled={busy} onClick={()=>void analyze('plan-stage',{
               assessmentId:assessment?.assessmentId,outlineId:outline.id,stage:1,preview:!!outline.preview})}>{busy?'正在拆解…':'预览第一阶段'}</button>}
             <small role="status">{busy?'处理中…':outline?.confirmed?'已保存，未启动执行':'待确认'}</small>
             {!outline?.confirmed && <>
@@ -160,11 +170,11 @@ export function GoalAssessment({detail,run,busy,error,closeRef}:{
             <button disabled={busy} onClick={()=>outline?setRevisit(!revisit):void generate()}>
               {preview?'补充回答':busy?'正在生成规划…':'先看规划'}</button>}
           <div className="goal-chat-bar"><small role="status">{result?.status==='verify'?'可在推进全景中让员工查找材料，也可自行补充。':saved?'仅生成规划，不执行。':review?'确认后可单独发起规划。':answered?'已保存，继续检查还缺什么。':'已答 '+answers.filter(a=>a && (a.choice!==null||a.text.trim())).length+' / '+answers.length+' · 可自定义回答'}</small>
-            {assessment && !answered && !result?.status ? <button disabled={busy} onClick={()=>void run('assess',{replaceAssessmentId:assessment.assessmentId})}>重新研判</button> : saved ? <button className="goal-advance" disabled={busy} onClick={()=>void generate()}>
+            {assessment && !answered && !result?.status ? <button disabled={busy} onClick={()=>void analyze('assess',{replaceAssessmentId:assessment.assessmentId})}>重新研判</button> : saved ? <button className="goal-advance" disabled={busy} onClick={()=>void generate()}>
               {busy?'规划中…':'生成规划'}</button> : result ?
               <button className="goal-advance" disabled={busy || (result.status!=='verify' && !review && !answered && !ready)}
                 onClick={()=>void advance()}>{busy?'研判中…':review?(revision.trim()?'重新研判':'确认报告'):'继续研判'}</button>
-              : error && <button disabled={busy} onClick={()=>void run('assess')}>重新研判</button>}
+              : error && <button disabled={busy} onClick={()=>void analyze('assess')}>重新研判</button>}
           </div></>}
         </footer>
       </Dialog.Content>

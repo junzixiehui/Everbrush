@@ -41,8 +41,13 @@
    for(const v of o.signals){
      const item={raw:v,key:v.id,kind:'signal',title:v.title||v.payload?.content||v.source_name,summary:v.routing_reason||v.payload?.content||v.source_name,project:project(v.project_id),type:'信号',time:stamp(v.received_at),source:v.source_name,
        details:section('原始诉求',v.payload?.content)+section('来源',v.source_name)+section('处理结果',v.routing_reason||v.routed_work_title),caseId:v.case_id};
-     add(signals,{...item,status:v.case_id?'已转为工作':'已接收'});
-     if(v.routing_outcome==='human'&&active(v))intake({...item,status:'待决定'})
+     const needsContext=v.routing_outcome==='human'&&v.status==='needs_input';
+     if(needsContext){
+       item.summary=v.routing_reason?.replace(/。请补充[^。]*。?$/,'。')||'缺少判断这条消息应由谁处理的上下文。';
+       item.details=section('发起人',v.payload?.sender)+section('原始消息',v.payload?.content);
+     }
+     add(signals,{...item,status:v.case_id?'已转为工作':v.status==='ignored'?'已忽略':needsContext?'信息不足':'已接收'});
+     if(needsContext&&active(v))intake({...item,status:'信息不足'})
    }
    for(const v of o.requirementClarifications.filter(active))intake({raw:v,key:v.id,kind:'clarification',title:v.title,type:'需求',status:v.status==='failed'?'执行失败':['running','queued'].includes(v.status)?'正在核对':'等待补充',
      employee:v.employee_name,skills:v.skills,project:v.project_name,summary:v.summary,details:section('需要确认',v.questions)+section('上次答复',v.last_reply)+section('未完成原因',v.error)+fold('澄清报告',para(v.report))});
@@ -145,7 +150,7 @@
    $('#now-chips').innerHTML=chips(filters,'clear');
    $('#cards').innerHTML=error?button('reload','关注项读取失败，重新读取','choice'):loading?'<p class="subtle">正在读取关注事项…</p>':visible.map(v=>
      '<div class="attention-card"><button class="card" data-item="'+v.id+'">'+label(v)+'<span class="grow"><span class="title">'+esc(v.title)+'</span><span class="summary">'+esc(v.summary)+'</span></span>'+identity(v)+'</button>'+
-     '<button type="button" class="card-remove" data-remove="'+v.id+'" title="移除关注" aria-label="移除关注">'+icon('close')+'</button></div>').join('');
+     (canCloseSignal(v)?'':'<button type="button" class="card-remove" data-remove="'+v.id+'" title="移除关注" aria-label="移除关注">'+icon('close')+'</button>')+'</div>').join('');
    $('#now-delivery').innerHTML=deliveries.length?'<h2>研发交付</h2>'+deliveries.map(line).join(''):'';
    group(0,'正在执行',running.length,running.length?'<div class="now-table"><table><thead><tr>'+['工作事项','关联空间','负责数字员工','执行 Agent','当前阶段 / 下一步','进度','状态'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+running.map(v=>'<tr><td><button class="jump" data-item="'+v.id+'">'+esc(v.title)+'</button></td>'+[v.project,v.employee,v.agent||'见执行详情',v.step||v.workflow,v.progress,v.status].map(t=>'<td>'+esc(t||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'',button('runs','进入执行中心 '+icon('right')));
    group(1,'重要信号',signals.length,signals.slice(0,allSignals?signals.length:3).map(line).join(''),button('signals',allSignals?'收起':'查看全部 '+icon('right')));
@@ -183,10 +188,43 @@
    showPopup('智能助理','<form id="triage-chat"><p>按影响和时效整理关注项与当前页进化候选。确认前不会改动任何条目。</p>'+
      '<select aria-label="整理范围"><option value="all">关注和进化候选</option><option value="inbox">只看关注</option><option value="learning">只看本页进化候选</option></select>'+
      '<input aria-label="整理要求" maxlength="1500" placeholder="例如，先看阻塞上线的事项"><div class="row spread"><button class="choice primary">总结与排序</button>'+
-     '<button type="button" class="choice" id="stale">找出过时项</button></div></form><div aria-live="polite" id="advice"></div>');
+     '<button type="button" class="choice" id="stale">找出过时项</button></div>'+
+     '<details class="triage-model"><summary>正在读取模型…</summary><div aria-label="选择模型"></div></details>'+
+     '</form><div aria-live="polite" id="advice"></div>');
    const form=$('#triage-chat'),output=$('#advice'),input=form.querySelector('input');
    const controller=new AbortController();
    popup.addEventListener('close',()=>controller.abort(),{once:true});
+   const modelMenu=form.querySelector('.triage-model'), modelLabel=modelMenu.querySelector('summary'), modelOptions=modelMenu.querySelector('div');
+   let chosenModel, defaultModel, availableModels=[];
+   function renderModels(){
+     modelLabel.textContent=chosenModel||defaultModel+' · 默认';
+     modelOptions.replaceChildren();
+     for(const model of [undefined,...availableModels]){
+       const option=document.createElement('button');
+       option.type='button';
+       option.className='choice';
+       option.textContent=model||'跟随默认 · '+defaultModel;
+       option.disabled=!availableModels.includes(model||defaultModel);
+       option.setAttribute('aria-pressed',String(chosenModel===model));
+       option.onclick=()=>{chosenModel=model;renderModels();modelMenu.open=false;modelLabel.focus()};
+       modelOptions.append(option);
+     }
+   }
+   async function loadModels(){
+     try {
+       const response=await fetch('/api/settings/chat-models',{signal:controller.signal});
+       if(!response.ok)throw Error();
+       const catalog=await response.json();
+       defaultModel=catalog.model;availableModels=catalog.models;renderModels();
+     } catch {
+       if(controller.signal.aborted)return;
+       modelLabel.textContent='模型列表暂时不可用';
+       const retry=document.createElement('button');
+       retry.type='button';retry.textContent='重试';retry.onclick=loadModels;
+       modelOptions.replaceChildren(retry);
+     }
+   }
+   void loadModels();
    const scope=form.querySelector('select');
    const candidates=()=>[...(scope.value==='learning'?[]:inbox),...(scope.value==='inbox'?[]:learning.filter(v=>!v.approved))];
    scope.onchange=()=>{offset=0;output.replaceChildren()};
@@ -198,6 +236,7 @@
      return res.json();
    }
    async function rank(){
+     if(defaultModel&&!availableModels.includes(chosenModel||defaultModel)){output.textContent='所选模型不可用，请重新选择模型。';return}
      await initialLoad;
      if(error||learnError||!learnPage){output.textContent='列表读取失败，请刷新后再试。';return}
      const all=candidates(),batch=all.slice(offset,offset+20);
@@ -208,11 +247,11 @@
      controls.forEach(el=>el.disabled=true);
      output.textContent='正在整理 '+items.length+' 条…';
      try{
-       const result=await post('v2/work-preview',{kind:'triage',messages:[input.value.trim()||'总结并按重要性排序'],items},controller.signal);
+       const result=await post('v2/work-preview',{kind:'triage',messages:[input.value.trim()||'总结并按重要性排序'],items,model:chosenModel},controller.signal);
        if(controller.signal.aborted)return;
        const list=result.items;
        if(list.length!==batch.length||new Set(list.map(i=>i.index)).size!==batch.length||list.some(i=>!Number.isInteger(i.index)||!batch[i.index]))throw Error('返回的条目不完整，请重新整理。');
-       output.innerHTML='<p>'+esc(result.summary)+'</p><small>本批 '+(offset+1)+'–'+(offset+batch.length)+' / '+all.length+' · 仅包含当前页进化候选</small>'+
+       output.innerHTML='<p>'+esc(result.summary)+'</p><small>'+ (result.modelUsed?esc(result.modelUsed)+' · ':'')+'本批 '+(offset+1)+'–'+(offset+batch.length)+' / '+all.length+' · 仅包含当前页进化候选</small>'+
          list.map(({index,priority,reason})=>{
            const v=batch[index];
            return '<article><strong>'+esc(priority)+' · '+esc(v.title)+'</strong><p>'+esc(reason)+'</p>'+
@@ -288,7 +327,8 @@
    $('#position').textContent=(i+1)+' / '+sequence.length;
    $('#prev').disabled=i<=0;$('#next').disabled=i>=sequence.length-1;
    $('#dismissCard')?.remove();
-   const meta=[['项目',v.project||'未提供'],['数字员工',v.employee||'未提供'],['关联技能',v.skills.join('、')],['时间',v.time]].filter(([,x])=>x);
+   const fallback=v.kind==='signal'?'':'未提供';
+   const meta=[['项目',v.project||fallback],['数字员工',v.employee||fallback],['关联技能',v.skills.join('、')],['时间',v.time]].filter(([,x])=>x);
    $('#detail').innerHTML=label(v)+'<h2 id="subject">'+esc(v.title)+'</h2><dl class="now-meta">'+meta.map(([k,x])=>'<dt>'+k+'</dt><dd>'+(k==='数字员工'&&employees.includes(x)?avatar({owner:employees.indexOf(x)}):'')+esc(x)+'</dd>').join('')+'</dl>'+para(v.summary)+(v.details||'')+
     extraDetails(v);
    $('#detail').scrollTop=0;

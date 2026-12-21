@@ -35,7 +35,7 @@ import { readToolbox, removeFromSkillList, reviewCapability } from '../../brush-
 import { skillList } from '../../brush-application/usecase/toolbox/relations';
 import { openToolboxSkillDirectory, readToolboxLocalSkill, resolveToolboxLocalSkill, ToolboxLocalError } from '../../brush-application/usecase/toolbox/toolbox-local';
 import { translateSkillDocument } from '../../brush-application/usecase/skill/skill-translation';
-import { readDefaultModel } from '../../brush-infrastructure/outadaptor/runtime/runtime-settings';
+import { listChatModels, readDefaultModel } from '../../brush-infrastructure/outadaptor/runtime/runtime-settings';
 import { discoverLocalSkills, readLocalSkillDocument } from '../../brush-engine/common/skill/index';
 import { discoverSkillMapInstallations } from '../../brush-application/usecase/skill/skill-map-discovery';
 import { registerKnowledgeCards } from './knowledge';
@@ -154,6 +154,13 @@ function registerApi(app: Hono, database: DatabaseSync, token: string, root: str
     return context.json(readMarkdownKnowledge(root, projectId, context.req.query()));
   });
   app.get('/api/settings/default-model', context => context.json({ model: readDefaultModel(database) }));
+  app.get('/api/settings/chat-models', async context => {
+    try {
+      return context.json({ model: readDefaultModel(database), models: await listChatModels() });
+    } catch {
+      return context.json({ message: '模型列表暂时不可用，请重试。' }, 503);
+    }
+  });
   app.post('/api/commands/default-model', async context => {
     const body = await context.req.json().catch(() => null);
     const model = typeof body?.model === 'string' ? body.model.trim() : '';

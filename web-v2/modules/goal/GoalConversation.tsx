@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Link } from 'react-router';
 import { Icon } from '../../components/icons/Icon';
+import { ChatModel, useChatModel } from '../../components/ui/ChatModel';
 import { MarkdownContent } from '../../components/markdown/MarkdownContent';
 import { displayTime } from '../../shared/utils/displayTime';
 import { runUrl } from '../work-item';
@@ -13,6 +14,7 @@ type Props = {detail:GoalDetail; run:RunCommand; busy:boolean; error:string};
 export function GoalConversation({detail,run,busy,error}:Props) {
   const {goal,conditions,operations,executions} = detail;
   const [open,setOpen] = useState(false);
+  const chatModel = useChatModel('goal-plan:' + goal.id);
   const [message,setMessage] = useState('');
   const [attachment,setAttachment] = useState('');
   const [fileError,setFileError] = useState('');
@@ -40,7 +42,7 @@ export function GoalConversation({detail,run,busy,error}:Props) {
   function show(visible:boolean) {
     setOpen(visible);
     if (visible && !proposal && !busy && conditions.length && !approval && !running && !detail.progression) {
-      void run('propose-plan');
+      void run('propose-plan',{model:chatModel.selected});
     }
   }
 
@@ -59,9 +61,9 @@ export function GoalConversation({detail,run,busy,error}:Props) {
 
   async function send(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || reading || approval || running || !message.trim()) return;
+    if (busy || reading || approval || running || !message.trim() || chatModel.unavailable) return;
     setPending(message);
-    if (await run('propose-plan',{message,attachment})) {
+    if (await run('propose-plan',{message,attachment,model:chatModel.selected})) {
       setMessage('');
       setAttachment('');
     }
@@ -86,7 +88,7 @@ export function GoalConversation({detail,run,busy,error}:Props) {
             const mine = !!item.message && !item.opening;
             if (item.opening) return null;
             return <article key={sequence} data-mine={mine}>
-              <small>{mine ? '我' : '目标推进助手'} · {displayTime(occurred_at)}</small>
+              <small>{mine ? '我' : '目标推进助手'} · {displayTime(occurred_at)}{item.model ? ' · '+item.model : ''}</small>
               {item.message && <p>{item.message}</p>}
               {item.plan && <><strong>推进计划 · {item.employeeId}</strong>
                 <p>{item.rule?.mode==='delivery' ? '一次性交付' : '沿用当前达成规则'} · 确认后自动派工</p>
@@ -119,7 +121,7 @@ export function GoalConversation({detail,run,busy,error}:Props) {
           {running && <p>当前执行尚未结束，请核对执行结果。</p>}
           {(error || fileError) && <p role="alert">{fileError || error}</p>}
           {!approval && !running && !proposal && (detail.progression || latest || error) &&
-            <button disabled={busy} onClick={() => void run('propose-plan')}>重新规划</button>}
+            <button disabled={busy || chatModel.unavailable} onClick={() => void run('propose-plan',{model:chatModel.selected})}>重新规划</button>}
           <form onSubmit={send}>
             <textarea aria-label="对话内容" placeholder="补充背景或调整推进计划…" disabled={busy || !!approval || running} maxLength={2000} value={message}
               onChange={event => setMessage(event.target.value)} onKeyDown={event => {
@@ -136,7 +138,8 @@ export function GoalConversation({detail,run,busy,error}:Props) {
             <div className="goal-chat-bar">
               <button type="button" title="添加文本附件" aria-label="添加文本附件" disabled={busy || reading || !!approval || running} onClick={() => file.current?.click()}><Icon name="plus" /></button>
               {attachment && <button type="button" disabled={busy} onClick={() => setAttachment('')} title="移除附件">{attachment.split('\n')[0]} ×</button>}
-              <button title="发送" aria-label="发送" disabled={busy || reading || !!approval || running || !message.trim()}><Icon name="send" /></button>
+              <ChatModel model={chatModel} disabled={busy || running}/>
+              <button title="发送" aria-label="发送" disabled={busy || reading || !!approval || running || !message.trim() || chatModel.unavailable}><Icon name="send" /></button>
             </div>
           </form>
           <div className="goal-chat-bar">

@@ -1,4 +1,5 @@
 import {OrcaComposer} from '../../components/ui/OrcaComposer';
+import {ChatModel,useChatModel} from '../../components/ui/ChatModel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -17,6 +18,7 @@ type Work = {
   workStatus?: string;
   executionStatus?: string;
   error?: string;
+  model?: string;
   result?: string;
   phase?: string;
   revision?: number;
@@ -1092,6 +1094,7 @@ function IssueConversation({
     [error, setError] = useState('');
   const key = useRef(crypto.randomUUID());
   const [copied, setCopied] = useState('');
+  const chatModel = useChatModel('evolution:' + issue.id);
   const readOnly =
     issue.project_id !== 'everbrush' ||
     ['resolved', 'excluded', 'improving', 'verifying', 'monitoring'].includes(issue.status);
@@ -1101,13 +1104,13 @@ function IssueConversation({
     reply?.executionStatus === 'completed' &&
     Boolean(parse(reply.result).summary || parse(reply.result).recommendation);
   async function command(kind: 'discuss' | 'decide') {
-    if (busy) return;
+    if (busy || (kind === 'discuss' && chatModel.unavailable)) return;
     setBusy(true);
     setError('');
     try {
       const input =
         kind === 'discuss'
-          ? { requestId: key.current, issueId: issue.id, message }
+          ? { requestId: key.current, issueId: issue.id, message, model: chatModel.selected }
           : {
               requestId: key.current,
               issueId: issue.id,
@@ -1148,7 +1151,7 @@ function IssueConversation({
             <article className="project-chat-turn" key={action.id}>
               <div className="project-chat-question">{String(parse(action.input_json).message)}</div>
               <small>
-                {name(issue.owner)} · {date(action.created_at)}
+                {name(issue.owner)} · {date(action.created_at)}{work?.model ? ' · '+work.model : ''}
               </small>
               {work?.result ? (
                 <>
@@ -1201,7 +1204,8 @@ function IssueConversation({
             ) : (
               <>
                 <OrcaComposer label="讨论内容" placeholder={'与'+name(issue.owner)+'讨论…'} action="发送只读讨论"
-                  value={message} max={1800} disabled={busy} context={name(issue.owner)+' · 只读讨论'}
+                  value={message} max={1800} disabled={busy} blocked={chatModel.unavailable}
+                  context={<ChatModel model={chatModel} disabled={busy}/>}
                   change={text=>{setMessage(text);setSent(undefined);key.current=crypto.randomUUID()}}
                   send={()=>void command('discuss')}/>
                 <details className="ew-decision-tools">

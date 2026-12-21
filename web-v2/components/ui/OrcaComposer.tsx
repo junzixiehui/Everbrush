@@ -75,7 +75,7 @@ export function OrcaComposer({
       />
       <div className="orca-tools">
         {controls}
-        <span className="orca-meta">{context}</span>
+        <div className="orca-meta">{context}</div>
         <button
           type="button"
           className="orca-send"

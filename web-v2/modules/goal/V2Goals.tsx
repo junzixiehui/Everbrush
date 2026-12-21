@@ -37,10 +37,10 @@ function CreateGoal({directory,requirementId,close,created}:{
   const project=(item:Preview)=>directory.projects.find(p=>p.id===item.projectId&&p.status!=='archived');
   return <CreationChat<Preview> title="新增目标" prompt="你想实现什么？" capability="目标创建助手"
     close={close} question={item=>item.question} options={item=>item.options}
-    reply={async(messages,signal)=>{
+    reply={async(messages,signal,model)=>{
       if(requirementId&&!requirement)throw new Error('关联需求已不可用，请关闭后重新选择。');
-      const item=await read<Preview>('/api/commands/v2/goals/preview',{
-        method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({messages,requirementId})
+      const item=await read<Preview & {modelUsed?:string}>('/api/commands/v2/goals/preview',{
+        method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({messages,requirementId,model})
       });
       if(!item.question){
         if(!requirement&&item.projectId&&!project(item))throw new Error('未找到匹配的项目，请说明项目名称或指定为全局目标。');

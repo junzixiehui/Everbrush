@@ -47,8 +47,13 @@ export function registerV2Api(app: Hono, storage: V2Storage, signals: SignalServ
       !body.messages.every((m:unknown)=>typeof m==='string'&&m.trim())||JSON.stringify(body).length>60000){
       return context.json({message:'请精简输入后重试。'},400);
     }
-    try { return context.json(await previewWork(legacy,body.kind,body)); }
-    catch { return context.json({message:'预览失败，尚未执行操作。请检查 Codex 连接、默认模型与完整权限后重试。'},503); }
+    const { model, ...preview } = body;
+    try { return context.json(await previewWork(legacy,body.kind,preview,model)); }
+    catch (error) {
+      const message = error instanceof Error && error.message.includes('重新选择模型') ? error.message
+        : '预览失败，尚未执行操作。请检查 Codex 连接和执行权限，或重新选择模型。';
+      return context.json({message},503);
+    }
   });
   app.post('/api/commands/v2/goals/preview', async context => {
     const body = await context.req.json().catch(() => null);
@@ -58,10 +63,10 @@ export function registerV2Api(app: Hono, storage: V2Storage, signals: SignalServ
       return context.json({error:{message:'请精简对话或附件内容后再发送。'}},400);
     }
     try {
-      return context.json(await previewGoal(legacy, goals.list(), body.messages, body.requirementId));
+      return context.json(await previewGoal(legacy, goals.list(), body.messages, body.requirementId, body.model));
     } catch (error) {
-      const message = error instanceof Error && /默认模型|完整权限/.test(error.message)
-        ? '请检查系统默认模型和 Codex 完整权限。' : '请检查 Codex 连接后重试。';
+      const message = error instanceof Error && error.message.includes('重新选择模型')
+        ? error.message : '请检查 Codex 连接和执行权限，或重新选择模型。';
       return context.json({error:{message:'未能生成目标预览，尚未创建。'+message}},503);
     }
   });

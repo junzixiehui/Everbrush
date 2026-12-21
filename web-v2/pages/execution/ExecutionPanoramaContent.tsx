@@ -22,7 +22,8 @@ function RoutingDetails({result,id}:{result:string;id:string}) {
   </section>;
 }
 
-export function ExecutionPanoramaContent({ view, refresh, step, panorama, signalDetails }: {
+export function ExecutionPanoramaContent({ view, refresh, step, panorama, signalDetails, locateInCanvas }: {
+  locateInCanvas?: boolean;
   view: ExecutionView; refresh: () => void; step?: string | null; panorama?: RefObject<PanoramaHandle | null>;
   signalDetails?: ReactNode;
 }) {
@@ -37,7 +38,7 @@ export function ExecutionPanoramaContent({ view, refresh, step, panorama, signal
     ?? (view?.work && ['awaiting_acceptance','completed'].includes(view.work.status) ? 'review' : view?.jobs.find(job => job.status === 'queued')?.id ?? (assessed?.result_json && JSON.parse(assessed.result_json).items ? assessed.id : 'signal'));
   return <>
       <Panorama key={JSON.stringify([view.input.id, focus])} ref={panorama} graph={graph} currentIds={[current]} initialId={focus}
-        canvasLabel="真实执行画布" onRefresh={refresh}
+        canvasLabel="真实执行画布" onRefresh={refresh} locateInCanvas={locateInCanvas}
         renderDetails={facts => {
           const selected = facts.id;
           const job = view.jobs.find(job => job.id === selected);

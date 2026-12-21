@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 export type RequirementChatItem = { turnId: string; id: string; type: 'message' | 'tool'; text: string;
   status: string; command?: string; output?: string; exitCode?: number; tool?: string };
-export type RequirementChatTurn = { id: string; prompt: string; answer: string; status: string; error?: string };
+export type RequirementChatTurn = { id: string; prompt: string; answer: string; status: string; error?: string; model?: string };
 
 function promptLabel(prompt: string) {
   // Historical prompts remain intact in storage; only known shortcut templates get a concise label.
@@ -43,7 +43,7 @@ export function RequirementMessages({ turn, items, employee }: {
   const fallbackAnswer = turn.answer && (!finalMessage || finalMessage.text.trim() !== turn.answer.trim());
   return <article className="requirement-turn" aria-label="一轮需求沟通">
     <div className="requirement-user-row"><div className="requirement-user-message">{promptLabel(turn.prompt)}</div></div>
-    {(items.length > 0 || turn.answer) && <small className="requirement-message-author">{employee}</small>}
+    {(items.length > 0 || turn.answer) && <small className="requirement-message-author">{employee}{turn.model ? ' · ' + turn.model : ''}</small>}
     {messageRuns(items).map(run => run.type === 'message' ? <div className="requirement-assistant-message" data-message-id={run.id} key={run.id}>
       <MarkdownContent>{run.items[0].text}</MarkdownContent>
     </div> : <details className="requirement-tool-run" key={run.id}>

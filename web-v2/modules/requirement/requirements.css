@@ -8,6 +8,9 @@
 .requirement-owners,.requirement-detail-heading p{display:flex;flex-wrap:wrap;gap:3px 10px;color:var(--soft);font-size:12px;margin-top:5px}
 [data-goal-search] input{min-width:0;width:100%}
 .requirement-detail-heading{align-items:start;margin-bottom:14px}
+.requirement-heading-body{min-width:0}
+.requirement-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.requirement-title-row h2{min-width:0;overflow-wrap:anywhere}
 .requirement-detail-heading h2{font-weight:600;font-size:21px;line-height:1.45}
 .requirement-detail-heading p{margin-top:9px}
 .requirement-detail-heading small{font-size:inherit}
@@ -61,10 +64,9 @@ summary{cursor:pointer}
 .requirement-composer{border:0;padding:0;background:white}
 .requirement-composer:focus-within{border-color:var(--accent)}
 .requirement-composer textarea{border:0;resize:vertical;width:100%;outline:none}
-.requirement-composer-footer{font-size:12px;color:var(--soft);position:relative}
-.requirement-composer-footer details{margin-right:auto}
-.requirement-composer-footer details>div{position:absolute;bottom:100%;left:0;padding:14px;background:white;box-shadow:0 4px 20px #26283418;border:1px solid var(--edge);border-radius:10px;max-height:35vh;overflow:auto}
-.requirement-composer-footer button{color:var(--accent);background:var(--selected)}
+.requirement-composer-footer{font-size:12px;color:var(--soft)}
+.requirement-composer-footer a{color:var(--soft)}
+.requirement-composer-footer a:hover,.requirement-composer-footer a:focus-visible{color:var(--accent);text-decoration:underline}
 .requirement-detail-chat .requirement-transcript{display:none}
 .requirement-transcript{max-height:calc(100dvh - 490px);min-height:150px;overflow:auto;overscroll-behavior:contain}
 .requirement-turn{padding:12px 0}

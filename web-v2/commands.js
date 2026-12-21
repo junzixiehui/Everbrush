@@ -37,10 +37,11 @@ function mountActions(v,attention,approved,refresh){
   let left=v.input?'<button type="button" class="choice graph-action" data-now="graph">'+icon('bolt')+'查看执行全景</button>':'';
   if(v.caseId)left+=link(legacy('/runs?case='+encodeURIComponent(v.caseId)+'&tab='+(r?.result_json&&JSON.parse(r.result_json)?.recommendation?'evidence':'flow')),'查看执行详情');
   if(kind==='goal')left+=link('/goals#/goals?tab=evidence&id='+encodeURIComponent(r.goal_id),'查看验收材料');
-  if(kind==='signal')left+=link(legacy('/panorama?signal='+encodeURIComponent(r.id)),'查看信号');
+  if(kind==='signal')left+=link('/signals#/signals?origin=connected&signal='+encodeURIComponent(r.id),'查看信号');
   if(kind==='review')left+=link(legacy('/spaces?actions=1&project='+encodeURIComponent(r.project_id)),'里程碑与依赖');
   if(kind==='clarification')left+=link(legacy('/runs?case='+encodeURIComponent(r.id)),'查看执行详情');
   let fields='',buttons='',repairFields='';
+  if(canCloseSignal(v))buttons=action('close-signal','关闭信号');
   if(kind==='execution'){
     const labels={clarification:'补充并继续研判',acceptance:'确认验收通过',target:'确认并继续',write_grant:'授权修改并测试',inspect:'核对原轮次',retry:'重试此节点'};
     if(r.kind==='acceptance'){
@@ -80,7 +81,7 @@ function mountActions(v,attention,approved,refresh){
   }
   const confirmRemoval=()=>confirmRemoveCard(v,refresh);
   const more=document.createElement('button');
-  if(attention){
+  if(attention&&!canCloseSignal(v)){
     more.id='dismissCard';more.className='tool';more.title='更多操作';more.setAttribute('aria-label',more.title);more.textContent='•••';
     $('.bar').append(more);
     more.onclick=()=>{
@@ -105,6 +106,7 @@ function mountActions(v,attention,approved,refresh){
       return;
     }
     if(!form.reportValidity())return;
+    if(cmd==='close-signal')return confirm(cmd,'关闭信号','关闭后不再提醒，原消息仍可在信号页查看。不会回复发起人。');
     if(kind==='case')return confirm(cmd,b.textContent,r.goal_review?'确认后将按批准的范围或决定继续推进。':'本次验收仅针对当前交付，确认后会回填验收结果。');
     if(kind==='execution'&&['acceptance','write_grant'].includes(r.kind))return confirm(cmd,b.textContent,form.elements.content?.value||'将按所填文件和测试范围授权执行。');
     send(cmd,form,box);
@@ -142,7 +144,15 @@ async function sendNowCommand(v,cmd,source,root,refresh,repairFields){
     finally{sheet.removeAttribute('aria-busy');controls.forEach(el=>el.disabled=false)}
 }
 
+function canCloseSignal(v){
+  return v.kind==='signal'&&v.raw.status==='needs_input'&&v.raw.routing_outcome==='human';
+}
+
 function buildCommand(v,cmd,data){
+  if(cmd==='close-signal'){
+    if(!canCloseSignal(v))throw Error('信号状态已变化，请刷新后查看。');
+    return ['dismiss-signal',{signalId:v.raw.id}];
+  }
   const r=v.raw,content=data.content?.trim()||'';
   if(cmd==='remove')return ['remove-attention-card',{id:v.key}];
   if(data.content!==undefined&&!content&&v.kind!=='workflow')throw Error('请先填写处理意见。');

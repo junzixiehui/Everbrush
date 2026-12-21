@@ -33,6 +33,8 @@ const goalWrites=/^\/api\/commands\/(?:goal|v2\/goals(?:\/[\w-]+\/journal)?|retu
 const files=new Map([['/','index.html'],['/canvas','canvas.html'],...['shell.js','commands.js','desktop.css','now.css','now.js'].map(f=>['/'+f,f]),
   ...['employee-avatars.webp','brand-touch.webp'].map(f=>['/assets/'+f,'../assets/'+f])]);
 const types={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp'};
+files.set('/assets/assistant-favicon.webp','../assets/assistant-favicon.webp');
+files.set('/favicon.ico','../assets/assistant-favicon.webp');
 files.set('/goals','goals.html');
 files.set('/theme.css','theme.css');
 writes.add('/api/commands/v2/goals/preview');
@@ -49,7 +51,7 @@ const requirementWrites=/^\/api\/commands\/v2\/requirements(?:\/[\w-]+\/(?:chat|
 files.set('/skills','skills.html');
 files.set('/knowledge','knowledge.html');
 for(const section of ['', '/appearance','/model','/knowledge','/health','/integrations','/signal-ingestion'])files.set('/settings'+section,'settings.html');
-const settingsReads=/^\/api\/(?:health|personal\/knowledge(?:-entries)?|settings\/(?:default-model|personal-knowledge)|v2\/signal-configuration\/(?:(?:sources|subscriptions)\/[\w.-]+\/revisions|operations\/[\w-]+))$/;
+const settingsReads=/^\/api\/(?:health|personal\/knowledge(?:-entries)?|settings\/(?:default-model|chat-models|personal-knowledge)|v2\/signal-configuration\/(?:(?:sources|subscriptions)\/[\w.-]+\/revisions|operations\/[\w-]+))$/;
 for(const action of ['default-model','personal-knowledge-settings','v2/signal-configuration','choose-knowledge-directory'])writes.add('/api/commands/'+action);
 files.set('/people','people.html');
 const employeeReads=/^\/api\/(?:studio(?:\/employees\/[\w.-]+\/(?:documents|files(?:\/[a-f0-9]{64})?)|\/skills(?:\/document)?)?|v2\/skills(?:\/[\w.-]+\/document)?|projects\/[\w.-]+\/(?:knowledge|knowledge-entries))$/;
@@ -122,7 +124,13 @@ export async function frontend(req,res,backendPort=4418){
       catch{return send(500)}
     }
     if(!file&&!output)return send(404);
-    try{return send(200,output?.contents??readFileSync(here(file)),types[(file||path).split('.').pop()])}
+    try{
+      if(file?.endsWith('.html')){
+        const page=readFileSync(here(file),'utf8');
+        return send(200,page.replace('</title>','</title><link rel="icon" type="image/webp" sizes="64x64" href="/assets/assistant-favicon.webp">'),types.html);
+      }
+      return send(200,output?.contents??readFileSync(here(file)),types[(file||path).split('.').pop()])
+    }
     catch{return send(500)}
   }
   const headers={host};
